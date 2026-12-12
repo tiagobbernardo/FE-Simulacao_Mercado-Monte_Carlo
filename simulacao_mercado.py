@@ -450,8 +450,9 @@ plt.xticks(x_pos, ["Subdifusão\n($H = 0.25$)", "Difusão Normal\n($H = 0.50$)",
 for bar in barras:
     yval = bar.get_height()
     offset = 0.035 if yval >= 0 else -0.045
+    label_val = "0.000" if abs(yval) < 5e-4 else f"{yval:+.3f}"
     plt.text(bar.get_x() + bar.get_width() / 2, yval + offset,
-             f"{yval:+.3f}", ha="center", va="center", weight="bold", color=negro)
+             label_val, ha="center", va="center", weight="bold", color=negro)
 
 plt.title("Memória Microscópica: Autocorrelação de Incrementos (Lag-1)")
 plt.ylabel("Coeficiente de Autocorrelação (Pearson)")
@@ -464,46 +465,38 @@ plt.close()
 # ==========================================
 # 14. ENTROPIA DIFERENCIAL DE SHANNON (GRELHA FIXA)
 # ==========================================
-print("[13/13] A gerar Gráfico 12 (Entropia Diferencial de Shannon)...")
-edges_fixos = np.linspace(80, 340, 131)  # intervalos fixos de largura 2
+print("[13/13] A gerar Gráfico 12 (Entropia de Shannon)...")
+edges_fixos = np.linspace(80, 340, 131)  # intervalos fixos de largura dS = 2
 
 def entropia_temporal(matriz_precos):
     entropias = []
-    passos = range(0, matriz_precos.shape[1], 4)
-    for t_idx in passos:
+    for t_idx in range(matriz_precos.shape[1]):
         counts, _ = np.histogram(matriz_precos[:, t_idx], bins=edges_fixos)
         probs = counts[counts > 0] / counts.sum()
-        entropias.append(-np.sum(probs * np.log2(probs)))
-    return tempos[list(passos)], np.array(entropias)
+        h = -np.sum(probs * np.log2(probs))
+        entropias.append(0.0 if abs(h) < 1e-12 else h)
+    return tempos, np.array(entropias)
 
 t_ent, ent_sub = entropia_temporal(precos_sub)
 _, ent_norm = entropia_temporal(precos_norm)
 _, ent_sup = entropia_temporal(precos_sup)
 
-# Curvas teóricas Gaussianas: h(t) = 0.5 * log2(2 * pi * e * sigma^2 * t^(2H))
-h_teo_sub = 0.5 * np.log2(2 * np.pi * np.e * (sigma**2) * (t_ent**(2 * H_sub)))
-h_teo_norm = 0.5 * np.log2(2 * np.pi * np.e * (sigma**2) * (t_ent**(2 * H_norm)))
-h_teo_sup = 0.5 * np.log2(2 * np.pi * np.e * (sigma**2) * (t_ent**(2 * H_sup)))
-
 plt.figure(figsize=(10, 6))
-plt.plot(t_ent, ent_sub, color=claro, lw=2.5, label="Subdifusão ($H=0.25$, Simulação)")
-plt.plot(t_ent, h_teo_sub, color=claro, lw=1.4, linestyle="--", alpha=0.9, label="Teórico ($H=0.25$)")
+plt.plot(t_ent, ent_sub, color=claro, lw=2.5, label="Subdifusão ($H = 0.25$)")
+plt.plot(t_ent, ent_norm, color=base, lw=2.5, label="Difusão Normal ($H = 0.50$)")
+plt.plot(t_ent, ent_sup, color=escuro, lw=2.5, label="Superdifusão ($H = 0.75$)")
 
-plt.plot(t_ent, ent_norm, color=base, lw=2.5, label="Difusão Normal ($H=0.50$, Simulação)")
-plt.plot(t_ent, h_teo_norm, color=base, lw=1.4, linestyle="--", alpha=0.9, label="Teórico ($H=0.50$)")
-
-plt.plot(t_ent, ent_sup, color=escuro, lw=2.5, label="Superdifusão ($H=0.75$, Simulação)")
-plt.plot(t_ent, h_teo_sup, color=escuro, lw=1.4, linestyle="--", alpha=0.9, label="Teórico ($H=0.75$)")
-
-plt.title("A Seta do Tempo: Entropia Diferencial de Shannon no Ensemble")
+plt.title("A Seta do Tempo: Evolução da Entropia de Shannon no Ensemble")
 plt.xlabel("Tempo (Anos)")
-plt.ylabel("Entropia Diferencial $h(t)$ (Bits)")
-plt.legend(loc="lower right", ncol=2, fontsize=9)
+plt.ylabel("Entropia de Shannon $H(t)$ (Bits)")
+plt.legend(loc="lower right")
 plt.grid(alpha=0.3)
 plt.xlim(0, T)
+plt.ylim(bottom=0)
 plt.savefig("Gráficos/12_entropia_shannon.png", dpi=300, bbox_inches="tight")
 plt.close()
 
+"""
 # ==========================================
 # 15. RESUMO NUMÉRICO NO TERMINAL
 # ==========================================
@@ -525,8 +518,11 @@ print(f"Sup  (H=0.75): vol_d={sigma*dt**H_sup*100:.2f}%, MSD={slope_sup:.4f}, "
       f"rho1={corr_sup:+.3f}, t*={t_criticos['Sup']:.2f}a, "
       f"Kramers(+30/-20/Presas)={l_sup:.1f}%/{r_sup:.1f}%/{surv_sup:.1f}%, "
       f"t_fuga={np.mean(fuga_sup):.3f}a, DD={np.mean(dd_sup):.1f}%")
-print(f"Entropia diferencial em t=1.0 ano: Sub={ent_sub[-1]:.2f}, "
-      f"Norm={ent_norm[-1]:.2f}, Sup={ent_sup[-1]:.2f} bits "
-      f"(Teórico={h_teo_norm[-1]:.2f} bits)")
+print(f"Entropia de Shannon (Dia 1):    Sub={ent_sub[1]:.2f}, "
+      f"Norm={ent_norm[1]:.2f}, Sup={ent_sup[1]:.2f} bits")
+print(f"Entropia de Shannon (t=1.0 a):  Sub={ent_sub[-1]:.2f}, "
+      f"Norm={ent_norm[-1]:.2f}, Sup={ent_sup[-1]:.2f} bits")
 print("=" * 72)
 print("Simulação Concluída.")
+
+"""

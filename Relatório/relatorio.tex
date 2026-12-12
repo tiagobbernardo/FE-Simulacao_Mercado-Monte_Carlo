@@ -67,7 +67,7 @@
 
 % --- RESUMO ---
 \begin{abstract}
-Este relatório aplica conceitos da Física Estatística à modelação estocástica de mercados financeiros. Partindo do movimento browniano clássico estudado na disciplina, generaliza-se a dinâmica para o Movimento Browniano Fracionário (fBM), simulando um \textit{ensemble} de $5\,000$ trajetórias em três regimes definidos pelo Expoente de Hurst ($H \in \{0.25, 0.50, 0.75\}$). O estudo avalia o efeito da memória temporal na dispersão do sistema através do Deslocamento Quadrático Médio (MSD), da autocorrelação de incrementos, dos tempos de primeira passagem face a fronteiras absorventes (Fuga de Kramers) e da evolução da Entropia de Shannon.
+Este relatório aplica conceitos da Física Estatística à modelação estocástica de mercados financeiros. Partindo do movimento browniano clássico estudado na disciplina, generaliza-se a dinâmica para o Movimento Browniano Fracionário (fBM), simulando um \textit{ensemble} de $5\,000$ trajetórias em três regimes definidos pelo expoente de Hurst ($H \in \{0.25, 0.50, 0.75\}$). O estudo avalia o efeito da memória temporal na dispersão do sistema através do Deslocamento Quadrático Médio (MSD), da autocorrelação de incrementos, dos tempos de primeira passagem face a fronteiras absorventes (Fuga de Kramers) e da evolução da Entropia de Shannon.
 \end{abstract}
 
 \vspace{0.4cm}
@@ -76,7 +76,7 @@ Este relatório aplica conceitos da Física Estatística à modelação estocás
 \section{Introdução}
 Na unidade curricular de Física Estatística \cite{sebenta}, o estudo do movimento browniano (Capítulo~9) mostra como uma partícula sujeita a choques aleatórios num banho térmico evolui segundo um processo sem memória, cuja variância cresce linearmente com o tempo. Nos mercados financeiros, o preço de um ativo exibe flutuações análogas às de uma partícula num meio ruidoso, mas frequentemente com correlações temporais que afastam o sistema da difusão normal.
 
-Enquanto a sebenta introduz a difusão anómala através de passeios aleatórios de Lévy \cite{sebenta}, uma outra abordagem relevante consiste em introduzir memória nos incrementos do ruído através do Movimento Browniano Fracionário (fBM) \cite{metzler2014}. O objetivo deste trabalho é construir um motor de simulação de Monte Carlo com $5\,000$ trajetórias para comparar diretamente três regimes — subdifusão, difusão normal e superdifusão — analisando como a memória do sistema altera a dispersão espacial, o risco de colisão com barreiras absorventes e o crescimento da entropia.
+Enquanto a sebenta introduz a difusão anómala através de passeios aleatórios de Lévy \cite{sebenta}, outra abordagem relevante consiste em incorporar memória nos incrementos do ruído mediante o Movimento Browniano Fracionário (fBM) \cite{metzler2014}. O objetivo deste trabalho é construir um motor de simulação de Monte Carlo com $5\,000$ trajetórias para comparar diretamente três regimes — subdifusão, difusão normal e superdifusão — analisando como a memória do sistema altera a dispersão espacial, o risco de colisão com barreiras absorventes e o crescimento da entropia.
 
 \section{Fundamentação Teórica}
 
@@ -96,7 +96,7 @@ com o tempo $t$ expresso em anos, garantindo que a variância estocástica acumu
 \begin{itemize}
     \item $\mu$ é o \textbf{Coeficiente de Advecção (\textit{drift})}, em $\text{ano}^{-1}$, correspondente à tendência média do sistema;
     \item $\sigma$ é a \textbf{volatilidade anualizada}, análoga à amplitude térmica do banho \cite{sebenta};
-    \item $W_t^H$ é o processo de Wiener fracionário governado pelo \textbf{Expoente de Hurst} ($H \in \,]0, 1[$) \cite{metzler2014}.
+    \item $W_t^H$ é o processo de Wiener fracionário governado pelo \textbf{expoente de Hurst} ($H \in \,]0, 1[$) \cite{metzler2014}.
 \end{itemize}
 
 Os microestados elementares definem-se pelos retornos logarítmicos entre passos sucessivos:
@@ -119,9 +119,9 @@ O expoente de Hurst $H$ controla a correlação entre incrementos consecutivos d
 \end{itemize}
 
 \section{Metodologia Computacional}
-Simulou-se em Python um \textit{ensemble} de Monte Carlo de $N = 5\,000$ trajetórias ao longo de $T = 1.0\text{ ano}$, dividido em $252$ passos diários ($\Delta t = 1/252\text{ ano}$). Os parâmetros foram calibrados sobre dados reais do ETF \texttt{VWCE.DE}: $S_0 = 171.32$, $\mu = 0.111\text{ ano}^{-1}$ e $\sigma = 0.138$ (anualizado).
+Simulou-se em Python um \textit{ensemble} de Monte Carlo de $N = 5\,000$ trajetórias ao longo de $T = 1.0\text{ ano}$, dividido em $252$ passos diários ($\Delta t = 1/252\text{ ano}$). Os parâmetros foram calibrados a partir de dados reais do ETF \texttt{VWCE.DE}: $S_0 = 171.32$, $\mu = 0.111\text{ ano}^{-1}$ e $\sigma = 0.138$ (anualizado).
 
-Para gerar o ruído correlacionado $W_t^H$ de forma exata, construiu-se a matriz de covariância da Eq.~\eqref{eq:cov} (regularizada com $10^{-8} I$ para estabilidade numérica em $t = 0$) e aplicou-se a fatorização de Cholesky. A mesma sequência de números aleatórios Gaussianos foi projetada nos três regimes, aplicando-se diretamente a solução analítica \eqref{eq:solucao}. A Figura~\ref{fig:base_mercado} mostra o caso de referência ($H = 0.50$), evidenciando o cone de dispersão térmica em torno da média esperada.
+Para gerar o ruído correlacionado $W_t^H$ de forma exata, construiu-se a matriz de covariância da Eq.~\eqref{eq:cov} (regularizada com $10^{-8} I$ para estabilidade numérica em $t = 0$) e aplicou-se a fatorização de Cholesky. A mesma sequência de números aleatórios gaussianos foi projetada nos três regimes, aplicando-se diretamente a solução analítica \eqref{eq:solucao}. A Figura~\ref{fig:base_mercado} mostra o caso de referência ($H = 0.50$), evidenciando o cone de dispersão térmica em torno da média esperada.
 
 \begin{figure}[htb]
     \centering
@@ -133,7 +133,7 @@ Para gerar o ruído correlacionado $W_t^H$ de forma exata, construiu-se a matriz
 \section{Resultados e Análise Física}
 
 \subsection{O Efeito da Memória na Trajetória}
-Submetendo a mesma partícula aos mesmos choques Gaussianos nos três regimes (Figura~\ref{fig:trajetorias}), nota-se uma diferença marcante na rugosidade da trajetória. Como os três regimes partilham a mesma variância ao fim de $1\text{ ano}$, a amplitude típica de um passo diário escala como $\sigma\,\Delta t^H$: atinge $3.46\%$ na subdifusão, $0.87\%$ na difusão normal e $0.22\%$ na superdifusão. Por isso, a subdifusão oscila violentamente com reversão constante («mola»), enquanto a superdifusão evolui de forma mais suave e persistente.
+Submetendo a mesma partícula aos mesmos choques gaussianos nos três regimes (Figura~\ref{fig:trajetorias}), nota-se uma diferença marcante na rugosidade da trajetória. Como os três regimes partilham a mesma variância ao fim de $1\text{ ano}$, a amplitude típica de um passo diário escala como $\sigma\,\Delta t^H$: atinge $3.46\%$ na subdifusão, $0.87\%$ na difusão normal e $0.22\%$ na superdifusão. Por isso, a subdifusão oscila violentamente com reversão constante («mola»), enquanto a superdifusão evolui de forma mais suave e persistente.
 
 \begin{figure}[htb]
     \centering
@@ -167,11 +167,11 @@ Em analogia com o problema de fuga de Kramers num poço de potencial, impuseram-
 \begin{figure}[htb]
     \centering
     \includegraphics[width=0.72\textwidth]{../Gráficos/08_fuga_kramers.png}
-    \caption{Histograma dos tempos de primeira passagem para as fronteiras absorventes ($+30\% / -20\%$) nos três regimes.}
+    \caption{Histograma dos tempos de primeira passagem para as fronteiras absorventes ($+30\% / -20\%$) nos três regimes. As linhas verticais pontilhadas assinalam o tempo médio de fuga de cada regime.}
     \label{fig:kramers}
 \end{figure}
 
-A Figura~\ref{fig:kramers} evidencia o chamado \textbf{Paradoxo do Atrito}: para que um processo subdifusivo atinja a mesma variância anual apesar da reversão à média \cite{metzler2014}, exige choques diários $4\times$ mais intensos do que na difusão normal. Como resultado, a subdifusão apresenta a menor taxa de sobrevivência no poço ($52.9\%$) e fugas muito mais precoces: embora $34.9\%$ das trajetórias atinjam a barreira superior ($+30\%$), $12.1\%$ atingem a barreira de perda ($-20\%$) — quase cinco vezes mais do que na difusão normal ($2.6\%$) e onze vezes mais do que na superdifusão ($1.1\%$). Já a superdifusão retém $86.4\%$ das partículas dentro do poço durante todo o ano.
+A Figura~\ref{fig:kramers} evidencia o chamado \textbf{Paradoxo do Atrito}: para que um processo subdifusivo atinja a mesma variância anual apesar da reversão à média \cite{metzler2014}, exige choques diários $4\times$ mais intensos do que na difusão normal. Como resultado, a subdifusão apresenta a menor taxa de sobrevivência no poço ($52.9\%$) e fugas muito mais precoces: embora $34.9\%$ das trajetórias atinjam a barreira superior ($+30\%$), $12.1\%$ atingem a barreira de perda ($-20\%$) — quase cinco vezes mais do que na difusão normal ($2.6\%$) e onze vezes mais do que na superdifusão ($1.1\%$). Por sua vez, a superdifusão retém $86.4\%$ das partículas dentro do poço durante todo o ano.
 
 \subsection{A Seta do Tempo e Entropia de Shannon}
 Na formulação da disciplina \cite{sebenta}, a entropia estatística de uma distribuição discreta define-se por $\tilde{s} = -\sum_i p(x_i)\ln p(x_i)$, e o teorema $H$ de Boltzmann associa o aumento irreversível da entropia à «seta do tempo». Aplicando esta definição em \textit{bits} ($H(t) = -\sum_i p_i(t)\log_2 p_i(t)$) à distribuição de preços do \textit{ensemble} sobre intervalos espaciais fixos de largura constante ($\Delta S = 2$ unidades), garante-se uma medida consistente da dispersão ao longo do tempo.
@@ -183,7 +183,7 @@ Na formulação da disciplina \cite{sebenta}, a entropia estatística de uma dis
     \label{fig:entropia}
 \end{figure}
 
-A Figura~\ref{fig:entropia} confirma o aumento monotónico da entropia a partir do estado inicial localizado ($H(0) = 0\text{ bits}$): a subdifusão espalha o \textit{ensemble} mais rapidamente logo nos primeiros dias ($3.63\text{ bits}$ no dia~1, face a $1.72\text{ bits}$ no caso normal e $0.30\text{ bits}$ na superdifusão), mas os três regimes convergem em $T = 1.0\text{ ano}$ para o mesmo valor ($5.73\text{ bits}$), em consonância com a igualdade de variância anual.
+A Figura~\ref{fig:entropia} confirma o aumento monotónico da incerteza sobre o preço $S_t$ a partir do estado inicial localizado $S(0) = S_0$ ($H(0) = 0\text{ bits}$): a subdifusão espalha o \textit{ensemble} mais rapidamente logo nos primeiros dias ($3.63\text{ bits}$ no dia~1, face a $1.72\text{ bits}$ no caso normal e $0.30\text{ bits}$ na superdifusão), mas os três regimes convergem em $T = 1.0\text{ ano}$ para o mesmo valor ($5.73\text{ bits}$), em consonância com a igualdade de variância anual.
 
 A Tabela~\ref{tab:resumo} sintetiza os resultados obtidos para os três regimes simulados.
 
@@ -197,7 +197,7 @@ A Tabela~\ref{tab:resumo} sintetiza os resultados obtidos para os três regimes 
         \textbf{Regime ($H$)} & \textbf{Vol.\ diária} & \textbf{Declive MSD} & \textbf{$\rho_H(1)$} & \textbf{Fuga $+30\% / -20\%$} & \textbf{Presas} \\
         \midrule
         Subdifusão ($0.25$)   & $3.46\%$ & $0.501$ & $-0.293$ & $34.9\% \;/\; 12.1\%$ & $52.9\%$ \\
-        Normal ($0.50$)       & $0.87\%$ & $1.001$ & $+0.000$ & $17.9\% \;/\; \phantom{0}2.6\%$ & $79.5\%$ \\
+        Normal ($0.50$)       & $0.87\%$ & $1.001$ & $0.000$  & $17.9\% \;/\; \phantom{0}2.6\%$ & $79.5\%$ \\
         Superdifusão ($0.75$) & $0.22\%$ & $1.497$ & $+0.414$ & $12.4\% \;/\; \phantom{0}1.1\%$ & $86.4\%$ \\
         \bottomrule
     \end{tabular}
