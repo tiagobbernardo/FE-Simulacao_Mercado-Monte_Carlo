@@ -2,6 +2,8 @@ import os
 import numpy as np
 import matplotlib.pyplot as plt
 from scipy.stats import norm
+from matplotlib.patches import Patch
+from matplotlib.legend_handler import HandlerTuple
 
 os.makedirs("Gráficos", exist_ok=True)
 
@@ -423,25 +425,23 @@ plt.close()
 # 13. AUTOCORRELAÇÃO DOS INCREMENTOS (fGn, LAG-1)
 # ==========================================
 print("[12/13] A gerar Gráfico 11 (Autocorrelação Lag-1)...")
-def calcular_autocorrelacao_lag1(X_detrend):
+def calcular_autocorr_ensemble(X_detrend):
     dX = np.diff(X_detrend, axis=1)
     return np.corrcoef(dX[:, :-1].ravel(), dX[:, 1:].ravel())[0, 1]
 
-corr_sub  = calcular_autocorrelacao_lag1(X_sub)
-corr_norm = calcular_autocorrelacao_lag1(X_norm)
-corr_sup  = calcular_autocorrelacao_lag1(X_sup)
+corr_sub = calcular_autocorr_ensemble(X_sub)
+corr_norm = calcular_autocorr_ensemble(X_norm)
+corr_sup = calcular_autocorr_ensemble(X_sup)
 rho_teo = [2**(2 * H - 1) - 1 for H in (H_sub, H_norm, H_sup)]
 
 plt.figure(figsize=(10, 6))
 x_pos = np.arange(3)
 barras = plt.bar(
     x_pos, [corr_sub, corr_norm, corr_sup],
-    color=[claro, base, escuro], edgecolor=negro, width=0.48,
-    label="Simulação (Ensemble)"
+    color=[claro, base, escuro], edgecolor=negro, width=0.48
 )
-plt.scatter(
-    x_pos, rho_teo, color="crimson", marker="D", s=65, zorder=6,
-    label=r"Valor Teórico $\rho_H(1) = 2^{2H-1} - 1$"
+ponto_teo = plt.scatter(
+    x_pos, rho_teo, color="crimson", marker="D", s=65, zorder=6
 )
 
 plt.axhline(0, color=negro, lw=1)
@@ -454,10 +454,17 @@ for bar in barras:
     plt.text(bar.get_x() + bar.get_width() / 2, yval + offset,
              label_val, ha="center", va="center", weight="bold", color=negro)
 
+patches_sim = tuple(Patch(facecolor=c, edgecolor=negro) for c in (claro, base, escuro))
+plt.legend(
+    [patches_sim, ponto_teo],
+    ["Valores simulados (barras)", r"Valor teórico $\rho_H(1) = 2^{2H-1} - 1$"],
+    handler_map={tuple: HandlerTuple(ndivide=None, pad=0.15)},
+    loc="upper left"
+)
+
 plt.title("Memória Microscópica: Autocorrelação de Incrementos (Lag-1)")
 plt.ylabel("Coeficiente de Autocorrelação (Pearson)")
 plt.ylim(-0.48, 0.55)
-plt.legend(loc="upper left")
 plt.grid(alpha=0.2, axis="y")
 plt.savefig("Gráficos/11_autocorrelacao_microestados.png", dpi=300, bbox_inches="tight")
 plt.close()

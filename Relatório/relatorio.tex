@@ -80,14 +80,16 @@ Enquanto a sebenta introduz a difusão anómala através de passeios aleatórios
 
 \section{Fundamentação Teórica}
 
-\subsection{Equação de Langevin e Movimento Browniano Fracionário}
-Em analogia com a equação de Langevin para o movimento browniano \cite{sebenta}, modela-se a evolução do preço de um ativo $S_t$ através de uma equação diferencial estocástica multiplicativa, onde a volatilidade desempenha o papel da agitação térmica (temperatura do banho) \cite{sebenta} e a memória temporal entra através do processo de Wiener fracionário $W_t^H$:
+\subsection{Equação de Langevin Adaptada e Movimento Browniano Fracionário}
+Em analogia com a equação de Langevin para o movimento browniano \cite{sebenta}, a modelação de ativos financeiros exige ruído multiplicativo para refletir variações relativas de preço. No caso clássico sem memória, esta adaptação conduz ao Movimento Browniano Geométrico (GBM), formulado na convenção de Itô como $dS_t = \mu S_t\,dt + \sigma S_t\,dW_t$ \cite{peters2013}, onde a volatilidade desempenha o papel da agitação térmica (temperatura do banho) \cite{sebenta}. Como demonstrado por Peters e Klein \cite{peters2013}, a natureza multiplicativa do ruído induz uma correção negativa $-\frac{1}{2}\sigma^2 t$ na evolução logarítmica, separando a taxa de crescimento média do \textit{ensemble} ($\mu$) da taxa temporal típica de uma realização individual ($\mu - \frac{1}{2}\sigma^2$).
+
+Para incorporar memória temporal na dinâmica, generaliza-se o processo de Wiener clássico $W_t$ para um processo de Wiener fracionário $W_t^H$:
 \begin{equation}
 dS_t = \mu S_t\,dt + \sigma S_t\,dW_t^H.
 \label{eq:sde}
 \end{equation}
 
-Recorrendo ao cálculo estocástico fracionário, Hu e \O{}ksendal \cite{hu2003} estabeleceram a solução analítica exata desta equação:
+Recorrendo ao cálculo estocástico fracionário, Hu e \O{}ksendal \cite{hu2003} estabeleceram a solução analítica exata desta equação, que recupera a solução clássica de Itô \cite{peters2013} no limite $H = 0.50$:
 \begin{equation}
 S_t = S_0 \exp\!\left(\mu t - \frac{1}{2}\sigma^2 t^{2H} + \sigma W_t^H\right),
 \label{eq:solucao}
@@ -164,29 +166,35 @@ A autocorrelação \textit{lag-1} dos incrementos do \textit{ensemble} (Figura~\
 \subsection{O Problema de Fuga de Kramers (Estados Absorventes)}
 Em analogia com o problema de fuga de Kramers num poço de potencial, impuseram-se duas fronteiras absorventes assimétricas em torno do preço inicial: um limite superior ($+30\%$) e um limite inferior ($-20\%$).
 
+\vspace{2em}
 \begin{figure}[htb]
     \centering
     \includegraphics[width=0.72\textwidth]{../Gráficos/08_fuga_kramers.png}
     \caption{Histograma dos tempos de primeira passagem para as fronteiras absorventes ($+30\% / -20\%$) nos três regimes. As linhas verticais pontilhadas assinalam o tempo médio de fuga de cada regime.}
     \label{fig:kramers}
 \end{figure}
+\vspace{2em}
 
 A Figura~\ref{fig:kramers} evidencia o chamado \textbf{Paradoxo do Atrito}: para que um processo subdifusivo atinja a mesma variância anual apesar da reversão à média \cite{metzler2014}, exige choques diários $4\times$ mais intensos do que na difusão normal. Como resultado, a subdifusão apresenta a menor taxa de sobrevivência no poço ($52.9\%$) e fugas muito mais precoces: embora $34.9\%$ das trajetórias atinjam a barreira superior ($+30\%$), $12.1\%$ atingem a barreira de perda ($-20\%$) — quase cinco vezes mais do que na difusão normal ($2.6\%$) e onze vezes mais do que na superdifusão ($1.1\%$). Por sua vez, a superdifusão retém $86.4\%$ das partículas dentro do poço durante todo o ano.
 
+\newpage
 \subsection{A Seta do Tempo e Entropia de Shannon}
 Na formulação da disciplina \cite{sebenta}, a entropia estatística de uma distribuição discreta define-se por $\tilde{s} = -\sum_i p(x_i)\ln p(x_i)$, e o teorema $H$ de Boltzmann associa o aumento irreversível da entropia à «seta do tempo». Aplicando esta definição em \textit{bits} ($H(t) = -\sum_i p_i(t)\log_2 p_i(t)$) à distribuição de preços do \textit{ensemble} sobre intervalos espaciais fixos de largura constante ($\Delta S = 2$ unidades), garante-se uma medida consistente da dispersão ao longo do tempo.
 
+\vspace{2em}
 \begin{figure}[htb]
     \centering
     \includegraphics[width=0.72\textwidth]{../Gráficos/12_entropia_shannon.png}
     \caption{Evolução monotónica da Entropia de Shannon do \textit{ensemble} (em \textit{bits}, com intervalos fixos $\Delta S = 2$), evidenciando a dispersão irreversível nos três regimes.}
     \label{fig:entropia}
 \end{figure}
+\vspace{2em}
 
 A Figura~\ref{fig:entropia} confirma o aumento monotónico da incerteza sobre o preço $S_t$ a partir do estado inicial localizado $S(0) = S_0$ ($H(0) = 0\text{ bits}$): a subdifusão espalha o \textit{ensemble} mais rapidamente logo nos primeiros dias ($3.63\text{ bits}$ no dia~1, face a $1.72\text{ bits}$ no caso normal e $0.30\text{ bits}$ na superdifusão), mas os três regimes convergem em $T = 1.0\text{ ano}$ para o mesmo valor ($5.73\text{ bits}$), em consonância com a igualdade de variância anual.
 
 A Tabela~\ref{tab:resumo} sintetiza os resultados obtidos para os três regimes simulados.
 
+\vspace{2em}
 \begin{table}[htb]
     \centering
     \caption{Resumo quantitativo das métricas simuladas nos três regimes ($N = 5\,000$, $T = 1.0\text{ ano}$).}
@@ -203,6 +211,7 @@ A Tabela~\ref{tab:resumo} sintetiza os resultados obtidos para os três regimes 
     \end{tabular}
 \end{table}
 
+\newpage
 \section{Conclusão}
 A aplicação da Física Estatística e do Movimento Browniano Fracionário permitiu estender o modelo difusivo clássico da disciplina para regimes com memória temporal. A simulação via fatorização de Cholesky validou quantitativamente o escalamento do MSD ($\propto t^{2H}$), a autocorrelação microscópica dos incrementos e o crescimento monotónico da Entropia de Shannon ao longo do tempo.
 
@@ -210,11 +219,16 @@ Os resultados mostram que modelos puramente markovianos não captam o impacto da
 
 \vfill
 % --- REFERÊNCIAS ---
-\begin{thebibliography}{3}
+\begin{thebibliography}{4}
 
 \bibitem{sebenta}
 Patrício, P. (2026).
 \textit{Física Estatística Computacional} (Apontamentos da Unidade Curricular). Instituto Superior de Engenharia de Lisboa (ISEL).
+
+\bibitem{peters2013}
+Peters, O., \& Klein, W. (2013).
+Ergodicity breaking in geometric Brownian motion.
+\textit{Physical Review Letters}, 110(10), 100603. \href{https://doi.org/10.1103/PhysRevLett.110.100603}{DOI: 10.1103/PhysRevLett.110.100603}.
 
 \bibitem{metzler2014}
 Metzler, R., Jeon, J.-H., Cherstvy, A.~G., \& Barkai, E. (2014).
