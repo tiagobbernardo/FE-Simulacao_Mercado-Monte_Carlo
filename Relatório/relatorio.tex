@@ -12,185 +12,201 @@
 \usepackage{booktabs}
 \usepackage{enumitem}
 \setlist[itemize]{label=-}
-\usepackage[colorlinks=true, linkcolor=black, citecolor=black, urlcolor=black]{hyperref}
+\usepackage[section]{placeins}
 \usepackage{setspace}
-
-\geometry{top=2.5cm, bottom=2.5cm, left=2.5cm, right=2.5cm}
+\usepackage[colorlinks=true, linkcolor=black, citecolor=black, urlcolor=black]{hyperref}
 
 \begin{document}
 
 \begin{titlepage}
     \centering
-    
-    % Espaço para logótipo
+
     \vspace*{1cm}
     \includegraphics[width=0.8\textwidth]{ISELlogo.png}
     \vspace{1cm}
-    
-    % Instituição
+
     {\Large Instituto Superior de Engenharia de Lisboa \par}
     \vspace{0.5cm}
     {\large Licenciatura em Engenharia Física Aplicada \par}
-    
+
     \vfill
-    
-    % Título
+
     {\LARGE \textbf{Simulação de Mercados} \par}
     \vspace{0.5cm}
-    {\large Física Estatística -- 2º Trabalho \par}
-    
+    {\large Física Estatística -- 2.º Trabalho \par}
+
     \vfill
-    
-    % Autores
+
     \begin{flushleft}
     \textbf{Trabalho realizado por:} \\
-    Tiago Bernardo - \textbf{53117} \\
-    Gabriel Marques - \textbf{53087}
+    Tiago Bernardo -- \textbf{53117} \\
+    Gabriel Marques -- \textbf{53087}
     \end{flushleft}
+
+    \vspace{0.4cm}
 
     \begin{flushleft}
     \textbf{Docente:} \\
     Prof. Doutor Pedro Patrício
     \end{flushleft}
-    
+
     \vfill
     {\large Novembro de 2026 \par}
-    
+
 \end{titlepage}
 
 \newpage
-\begin{spacing}{3.5}
+\pagenumbering{roman}
+\begin{spacing}{2.5}
     \tableofcontents
 \end{spacing}
 
 \newpage
+\pagenumbering{arabic}
 \setcounter{page}{1}
 
 % --- RESUMO ---
 \begin{abstract}
-Este relatório descreve a aplicação da Mecânica Estatística e da Termodinâmica de Não-Equilíbrio à modelação de sistemas financeiros. Substituindo a clássica hipótese de processos de Markov pelo Movimento Browniano Fracionário (fBM), simulou-se a evolução temporal de um \textit{ensamble} de partículas num espaço sujeito a diferentes dimensões fractais (Expoente de Hurst). O estudo debruça-se sobre a quantificação da agitação térmica (volatilidade), a força advectiva e a memória estocástica através do Deslocamento Quadrático Médio (MSD), da Seta da Entropia de Shannon e do Problema de Fuga de Kramers para estados absorventes.
+Este relatório aplica conceitos da Física Estatística à modelação estocástica de mercados financeiros. Partindo do movimento browniano clássico estudado na disciplina, generaliza-se a dinâmica para o Movimento Browniano Fracionário (fBM), simulando um \textit{ensemble} de $5\,000$ trajetórias em três regimes definidos pelo Expoente de Hurst ($H \in \{0.25, 0.50, 0.75\}$). O estudo avalia o efeito da memória temporal na dispersão do sistema através do Deslocamento Quadrático Médio (MSD), da autocorrelação de incrementos, dos tempos de primeira passagem face a fronteiras absorventes (Fuga de Kramers) e da evolução da Entropia de Shannon.
 \end{abstract}
 
-\vspace{0.5cm}
+\vspace{0.4cm}
 
 % --- SECÇÕES ---
 \section{Introdução}
-Na disciplina de Física Estatística \cite{sebenta}, o foco recai habitualmente sobre sistemas em equilíbrio termodinâmico, onde as partículas (como num gás ideal) interagem de forma puramente aleatória, sem memória dos estados anteriores (processos de Markov). Contudo, os mercados financeiros exibem propriedades intrínsecas a sistemas termodinâmicos complexos fora do equilíbrio. A evolução temporal do preço de um ativo pode ser mapeada analogamente à trajetória de uma partícula num banho térmico. 
+Na unidade curricular de Física Estatística \cite{sebenta}, o estudo do movimento browniano (Capítulo~9) mostra como uma partícula sujeita a choques aleatórios num banho térmico evolui segundo um processo sem memória, cuja variância cresce linearmente com o tempo. Nos mercados financeiros, o preço de um ativo exibe flutuações análogas às de uma partícula num meio ruidoso, mas frequentemente com correlações temporais que afastam o sistema da difusão normal.
 
-Como as suposições clássicas de difusão puramente Gaussiana falham em descrever as interações de longo alcance (memória) observadas em sistemas reais, este projeto recorre a teorias mais avançadas de difusão anómala \cite{metzler2014}. O objetivo é generalizar a modelação utilizando um motor de simulação de Monte Carlo. Ao submeter $5\,000$ trajetórias às leis do Movimento Browniano Fracionário, procuramos isolar o impacto do atrito subdifusivo e da inércia superdifusiva na sobrevivência termodinâmica do sistema.
+Enquanto a sebenta introduz a difusão anómala através de passeios aleatórios de Lévy \cite{sebenta}, uma outra abordagem relevante consiste em introduzir memória nos incrementos do ruído através do Movimento Browniano Fracionário (fBM) \cite{metzler2014}. O objetivo deste trabalho é construir um motor de simulação de Monte Carlo com $5\,000$ trajetórias para comparar diretamente três regimes — subdifusão, difusão normal e superdifusão — analisando como a memória do sistema altera a dispersão espacial, o risco de colisão com barreiras absorventes e o crescimento da entropia.
 
 \section{Fundamentação Teórica}
 
-\subsection{Microestados e a Equação de Langevin Generalizada}
-A evolução temporal de um ativo $S_t$ é descrita por uma Equação Diferencial Estocástica (SDE) equivalente à Equação de Langevin. Na termodinâmica clássica \cite{sebenta}, a energia cinética média e a agitação das partículas são estritamente proporcionais à temperatura macroscópica. Neste modelo, a volatilidade assume o papel dessa temperatura, e introduz-se a memória espacial no sistema através de um processo de Wiener fracionário $W_t^H$:
-
+\subsection{Equação de Langevin e Movimento Browniano Fracionário}
+Em analogia com a equação de Langevin para o movimento browniano \cite{sebenta}, modela-se a evolução do preço de um ativo $S_t$ através de uma equação diferencial estocástica multiplicativa, onde a volatilidade desempenha o papel da agitação térmica (temperatura do banho) \cite{sebenta} e a memória temporal entra através do processo de Wiener fracionário $W_t^H$:
 \begin{equation}
-dS_t = \mu S_t dt + \sigma S_t dW_t^H
+dS_t = \mu S_t\,dt + \sigma S_t\,dW_t^H.
+\label{eq:sde}
 \end{equation}
 
-Sob o cálculo estocástico fracionário, Hu e \O{}ksendal \cite{hu2003} deduziram a solução analítica martingala exata desta dinâmica:
+Recorrendo ao cálculo estocástico fracionário, Hu e \O{}ksendal \cite{hu2003} estabeleceram a solução analítica exata desta equação:
 \begin{equation}
-S_t = S_0 \exp\left(\mu t - \frac{1}{2}\sigma^2 t^{2H} + \sigma W_t^H\right)
+S_t = S_0 \exp\!\left(\mu t - \frac{1}{2}\sigma^2 t^{2H} + \sigma W_t^H\right),
+\label{eq:solucao}
 \end{equation}
-
-Nesta formulação:
+com o tempo $t$ expresso em anos, garantindo que a variância estocástica acumulada em $T = 1\text{ ano}$ seja igual a $\sigma^2$ nos três regimes. Nesta formulação:
 \begin{itemize}
-    \item $\mu$ representa o \textbf{Coeficiente de Advecção (Drift)}, a força determinística que atua sobre o sistema.
-    \item $\sigma$ é o \textbf{Coeficiente de Difusão}, análogo à temperatura do banho térmico \cite{sebenta}, ditando a amplitude da agitação estocástica diária.
-    \item $dW_t^H$ é o ruído térmico correlacionado. Como os conteúdos da sebenta não abrangem a memória fracionária, baseamo-nos nos modelos de difusão anómala de Metzler et al. \cite{metzler2014}, onde o ruído correlacionado é governado pelo Expoente de Hurst ($H \in ]0, 1[$).
+    \item $\mu$ é o \textbf{Coeficiente de Advecção (\textit{drift})}, em $\text{ano}^{-1}$, correspondente à tendência média do sistema;
+    \item $\sigma$ é a \textbf{volatilidade anualizada}, análoga à amplitude térmica do banho \cite{sebenta};
+    \item $W_t^H$ é o processo de Wiener fracionário governado pelo \textbf{Expoente de Hurst} ($H \in \,]0, 1[$) \cite{metzler2014}.
 \end{itemize}
 
-Os microestados do sistema são definidos pelos retornos logarítmicos:
+Os microestados elementares definem-se pelos retornos logarítmicos entre passos sucessivos:
 \begin{equation}
-\Delta x = \ln \left( \frac{S_{t+\Delta t}}{S_t} \right)
+\Delta x_t = \ln\!\left(\frac{S_{t+\Delta t}}{S_t}\right),
+\label{eq:microestado}
+\end{equation}
+e a estrutura de memória do processo $W_t^H$ é totalmente determinada pela sua função de covariância \cite{metzler2014}:
+\begin{equation}
+\langle W_t^H W_s^H \rangle = \frac{1}{2}\left(t^{2H} + s^{2H} - |t - s|^{2H}\right).
+\label{eq:cov}
 \end{equation}
 
-A matriz de covariância exata para o cálculo fracionário assenta na relação:
-\begin{equation}
-\langle W_t^H W_s^H \rangle = \frac{1}{2} \left( t^{2H} + s^{2H} - |t - s|^{2H} \right)
-\end{equation}
-
-\subsection{Regimes Termodinâmicos e Dimensões Fractais}
-O parâmetro de Hurst ($H$) redefine a geometria do espaço onde as partículas se movem:
+\subsection{Regimes Difusivos e Memória}
+O expoente de Hurst $H$ controla a correlação entre incrementos consecutivos de igual duração $\Delta t$, cuja autocorrelação teórica a um passo (\textit{lag-1}) é $\rho_H(1) = 2^{2H-1} - 1$ \cite{metzler2014}:
 \begin{itemize}
-    \item \textbf{Subdifusão ($H = 0.25$):} Sistema com autocorrelação negativa. O espaço impõe atrito viscoso severo, criando uma força de reversão elástica.
-    \item \textbf{Difusão Normal ($H = 0.50$):} Passeio aleatório markoviano clássico. Ausência de memória térmica ($\langle W_t^{0.5} W_{t+\Delta t}^{0.5} \rangle = 0$).
-    \item \textbf{Superdifusão ($H = 0.75$):} Sistema com autocorrelação positiva. Domínio da inércia cinética; o ruído orienta-se favoravelmente numa direção balística.
+    \item \textbf{Subdifusão ($H = 0.25$):} Autocorrelação negativa ($\rho_{0.25}(1) \approx -0.293$). O meio comporta-se como uma «mola» com reversão elástica: variações num sentido tendem a ser compensadas no passo seguinte.
+    \item \textbf{Difusão Normal ($H = 0.50$):} Passeio aleatório clássico sem memória \cite{sebenta}, em que incrementos disjuntos são não correlacionados ($\langle \Delta W_t^{0.5}\,\Delta W_{t+\Delta t}^{0.5} \rangle = 0$, $\rho_{0.50}(1) = 0$).
+    \item \textbf{Superdifusão ($H = 0.75$):} Autocorrelação positiva ($\rho_{0.75}(1) \approx +0.414$). Predomina a persistência direcional (inércia), prolongando tendências consecutivas.
 \end{itemize}
 
-\section{Metodologia e Implementação Computacional}
-O estudo recorreu a um \textit{ensamble} de Monte Carlo de $N = 5\,000$ partículas (trajetórias) para um horizonte temporal $T = 1.0$ ano, dividido em 252 passos de interação temporal ($dt$). A simulação foi executada utilizando a fatorização de Cholesky sobre a matriz de covariância do sistema para garantir o rigor das flutuações anómalas. Os parâmetros físicos foram calibrados a partir dos dados com $S_0 = 171.32$, força advectiva $\mu = 0.111\text{ ano}^{-1}$ e agitação térmica $\sigma = 0.138\text{ ano}^{-1}$.
+\section{Metodologia Computacional}
+Simulou-se em Python um \textit{ensemble} de Monte Carlo de $N = 5\,000$ trajetórias ao longo de $T = 1.0\text{ ano}$, dividido em $252$ passos diários ($\Delta t = 1/252\text{ ano}$). Os parâmetros foram calibrados sobre dados reais do ETF \texttt{VWCE.DE}: $S_0 = 171.32$, $\mu = 0.111\text{ ano}^{-1}$ e $\sigma = 0.138$ (anualizado).
 
-A Figura \ref{fig:base_mercado} ilustra o macroestado base do projeto: a evolução das trajetórias sob difusão normal clássica, evidenciando o cone de dispersão térmica e o valor médio esperado governado pelo \textit{drift}.
+Para gerar o ruído correlacionado $W_t^H$ de forma exata, construiu-se a matriz de covariância da Eq.~\eqref{eq:cov} (regularizada com $10^{-8} I$ para estabilidade numérica em $t = 0$) e aplicou-se a fatorização de Cholesky. A mesma sequência de números aleatórios Gaussianos foi projetada nos três regimes, aplicando-se diretamente a solução analítica \eqref{eq:solucao}. A Figura~\ref{fig:base_mercado} mostra o caso de referência ($H = 0.50$), evidenciando o cone de dispersão térmica em torno da média esperada.
 
-\begin{figure}
+\begin{figure}[htb]
     \centering
-    \includegraphics[width=0.85\textwidth]{../Gráficos/01_trajetorias_mercado.png}
-    \caption{Simulação base de Monte Carlo: evolução temporal de $500$ trajetórias no regime de difusão normal, com a trajetória média destacada.}
+    \includegraphics[width=0.72\textwidth]{../Gráficos/01_trajetorias_mercado.png}
+    \caption{Simulação base de Monte Carlo no regime de difusão normal ($H = 0.50$): primeiras $500$ trajetórias (de $N = 5\,000$) e trajetória média do \textit{ensemble}.}
     \label{fig:base_mercado}
 \end{figure}
 
 \section{Resultados e Análise Física}
 
-\subsection{O Efeito da Memória na Trajetória (Geometria Espacial)}
-Para compreender o impacto da dimensão fractal, isolou-se uma única partícula, submetendo-a à mesma sequência exata de choques térmicos, mas alterando a geometria do espaço (Expoente de Hurst). Como demonstrado na Figura \ref{fig:trajetorias}, a subdifusão atua como uma "mola" de reversão constante, enquanto a superdifusão injeta inércia balística, prolongando as tendências ditadas pela força advectiva.
+\subsection{O Efeito da Memória na Trajetória}
+Submetendo a mesma partícula aos mesmos choques Gaussianos nos três regimes (Figura~\ref{fig:trajetorias}), nota-se uma diferença marcante na rugosidade da trajetória. Como os três regimes partilham a mesma variância ao fim de $1\text{ ano}$, a amplitude típica de um passo diário escala como $\sigma\,\Delta t^H$: atinge $3.46\%$ na subdifusão, $0.87\%$ na difusão normal e $0.22\%$ na superdifusão. Por isso, a subdifusão oscila violentamente com reversão constante («mola»), enquanto a superdifusão evolui de forma mais suave e persistente.
 
-\begin{figure}
+\begin{figure}[htb]
     \centering
-    \includegraphics[width=0.85\textwidth]{../Gráficos/07_difusao_fracionaria.png}
-    \caption{A mesma partícula submetida a três regimes termodinâmicos distintos. A memória espacial altera drasticamente a resposta aos mesmos choques térmicos.}
+    \includegraphics[width=0.72\textwidth]{../Gráficos/07_difusao_fracionaria.png}
+    \caption{A mesma partícula submetida aos mesmos choques térmicos nos três regimes difusivos, contrastando a reversão subdifusiva com a inércia superdifusiva.}
     \label{fig:trajetorias}
 \end{figure}
 
-\subsection{Assinatura Espacial: Deslocamento Quadrático Médio (MSD)}
-Para validar matematicamente esta dinâmica fora do equilíbrio, isolou-se a componente puramente estocástica (removendo a força $\mu$) para analisar o Deslocamento Quadrático Médio ($\langle x^2(t) \rangle$). A dispersão teórica dita que $\text{MSD} \propto t^{2H}$. 
+\subsection{Deslocamento Quadrático Médio (MSD) e Autocorrelação}
+Removendo a componente determinística da Eq.~\eqref{eq:solucao}, analisou-se a variância estocástica do \textit{ensemble}, $\text{MSD}(t) = \langle x^2(t) \rangle \propto t^{2H}$. Na Figura~\ref{fig:msd}, em escala log-log, confirma-se o crescimento linear da difusão normal estudado na disciplina \cite{sebenta} (declive empírico $1.001$) e as leis de potência anómalas \cite{metzler2014} para a subdifusão ($0.501$, teórico $0.50$) e a superdifusão ($1.497$, teórico $1.50$).
 
-\begin{figure}
+\begin{figure}[htb]
     \centering
-    \includegraphics[width=0.85\textwidth]{../Gráficos/10_deslocamento_quadratico_medio.png}
-    \caption{Evolução do Deslocamento Quadrático Médio em escala log-log. A divergência dos declives atesta a deformação do espaço provocada pelas dimensões fractais.}
+    \includegraphics[width=0.72\textwidth]{../Gráficos/10_deslocamento_quadratico_medio.png}
+    \caption{Deslocamento Quadrático Médio em escala log-log, confirmando a lei de potência $\text{MSD} \propto t^{2H}$ nos três regimes.}
     \label{fig:msd}
 \end{figure}
 
-Conforme ilustrado na Figura \ref{fig:msd}, comprovou-se que o limite de difusão normal obedece à métrica de Einstein (crescimento linear), enquanto os estados anómalos exibem leis de potência divergentes. A autocorrelação do ruído a um passo temporal (\textit{lag-1}) confirmou a propriedade elástica no espaço subdifusivo (Figura \ref{fig:autocorr}), registando um valor negativo de aproximadamente $-0.29$.
+A autocorrelação \textit{lag-1} dos incrementos do \textit{ensemble} (Figura~\ref{fig:autocorr}) confirma o comportamento microscópico previsto: $-0.293$ na subdifusão (reversão), $0.000$ na difusão normal (ausência de memória) e $+0.414$ na superdifusão (persistência).
 
-\begin{figure}
+\begin{figure}[htb]
     \centering
-    \includegraphics[width=0.7\textwidth]{../Gráficos/11_autocorrelacao_microestados.png}
-    \caption{Função de autocorrelação lag-1 para os microestados dos três regimes espaciais.}
+    \includegraphics[width=0.72\textwidth]{../Gráficos/11_autocorrelacao_microestados.png}
+    \caption{Autocorrelação \textit{lag-1} dos incrementos nos três regimes espaciais, em concordância com os valores teóricos $\rho_H(1) = 2^{2H-1} - 1$.}
     \label{fig:autocorr}
 \end{figure}
 
 \subsection{O Problema de Fuga de Kramers (Estados Absorventes)}
-Em mecânica estatística, a Taxa de Escape de Kramers define a probabilidade de uma partícula superar uma barreira de potencial devido à agitação térmica. Foram definidos dois limites de absorção: limite superior (+30\%) e limite inferior (-20\%).
+Em analogia com o problema de fuga de Kramers num poço de potencial, impuseram-se duas fronteiras absorventes assimétricas em torno do preço inicial: um limite superior ($+30\%$) e um limite inferior ($-20\%$).
 
-A análise dos tempos de primeira passagem (Figura \ref{fig:kramers}) ditou que o regime de alta fricção (Subdifusão) destrói precocemente as partículas, apresentando a menor taxa de sobrevivência do \textit{ensamble}. 
-
-\begin{figure}
+\begin{figure}[htb]
     \centering
-    \includegraphics[width=0.85\textwidth]{../Gráficos/08_fuga_kramers.png}
-    \caption{Histograma dos Tempos de Primeira Passagem simulando a Fuga de Kramers para os limites do poço de potencial termodinâmico.}
+    \includegraphics[width=0.72\textwidth]{../Gráficos/08_fuga_kramers.png}
+    \caption{Histograma dos tempos de primeira passagem para as fronteiras absorventes ($+30\% / -20\%$) nos três regimes.}
     \label{fig:kramers}
 \end{figure}
 
-A constante necessidade de manter a dispersão a curto prazo gera colisões letais com a fronteira, provando o \textbf{Paradoxo do Atrito}: a reversão à média mitiga grandes desvios a longo prazo (propriedade intrínseca à subdifusão \cite{metzler2014}), mas fá-lo exigindo choques térmicos violentos intra-anuais, maximizando o risco estatístico diário. Por outro lado, a Superdifusão apresenta uma inércia direcional amortecedora, retendo a vasta maioria das partículas no poço de potencial durante o horizonte temporal.
+A Figura~\ref{fig:kramers} evidencia o chamado \textbf{Paradoxo do Atrito}: para que um processo subdifusivo atinja a mesma variância anual apesar da reversão à média \cite{metzler2014}, exige choques diários $4\times$ mais intensos do que na difusão normal. Como resultado, a subdifusão apresenta a menor taxa de sobrevivência no poço ($52.9\%$) e fugas muito mais precoces: embora $34.9\%$ das trajetórias atinjam a barreira superior ($+30\%$), $12.1\%$ atingem a barreira de perda ($-20\%$) — quase cinco vezes mais do que na difusão normal ($2.6\%$) e onze vezes mais do que na superdifusão ($1.1\%$). Já a superdifusão retém $86.4\%$ das partículas dentro do poço durante todo o ano.
 
 \subsection{A Seta do Tempo e Entropia de Shannon}
-Na formulação de base da disciplina \cite{sebenta}, a entropia estatística generalizada para uma variável aleatória com distribuição de probabilidade $p(x)$ é definida como $S = - \sum p(x) \ln p(x)$. Seguindo este pressuposto e estendendo-o à quantificação da informação estatística dos microestados, mediu-se a Entropia de Shannon temporal para a distribuição de densidade das partículas. 
+Na formulação da disciplina \cite{sebenta}, a entropia estatística de uma distribuição discreta define-se por $\tilde{s} = -\sum_i p(x_i)\ln p(x_i)$, e o teorema $H$ de Boltzmann associa o aumento irreversível da entropia à «seta do tempo». Aplicando esta definição em \textit{bits} ($H(t) = -\sum_i p_i(t)\log_2 p_i(t)$) à distribuição de preços do \textit{ensemble} sobre intervalos espaciais fixos de largura constante ($\Delta S = 2$ unidades), garante-se uma medida consistente da dispersão ao longo do tempo.
 
-A Figura \ref{fig:entropia} verifica matematicamente a "seta do tempo": um aumento monotónico da desordem do sistema à medida que a energia térmica dispersa o \textit{ensamble}. 
-
-\begin{figure}
+\begin{figure}[htb]
     \centering
-    \includegraphics[width=0.85\textwidth]{../Gráficos/12_entropia_shannon.png}
-    \caption{Evolução contínua da Entropia de Shannon do \textit{ensamble} de partículas ao longo do tempo.}
+    \includegraphics[width=0.72\textwidth]{../Gráficos/12_entropia_shannon.png}
+    \caption{Evolução monotónica da Entropia de Shannon do \textit{ensemble} (em \textit{bits}, com intervalos fixos $\Delta S = 2$), evidenciando a dispersão irreversível nos três regimes.}
     \label{fig:entropia}
 \end{figure}
 
-A taxa de produção de entropia diferiu consoante a dimensão fractal, refletindo o peso relativo da dispersão ruidosa \textit{versus} a advecção estrutural da matriz.
+A Figura~\ref{fig:entropia} confirma o aumento monotónico da entropia a partir do estado inicial localizado ($H(0) = 0\text{ bits}$): a subdifusão espalha o \textit{ensemble} mais rapidamente logo nos primeiros dias ($3.63\text{ bits}$ no dia~1, face a $1.72\text{ bits}$ no caso normal e $0.30\text{ bits}$ na superdifusão), mas os três regimes convergem em $T = 1.0\text{ ano}$ para o mesmo valor ($5.73\text{ bits}$), em consonância com a igualdade de variância anual.
+
+A Tabela~\ref{tab:resumo} sintetiza os resultados obtidos para os três regimes simulados.
+
+\begin{table}[htb]
+    \centering
+    \caption{Resumo quantitativo das métricas simuladas nos três regimes ($N = 5\,000$, $T = 1.0\text{ ano}$).}
+    \label{tab:resumo}
+    \small
+    \begin{tabular}{@{}lccccc@{}}
+        \toprule
+        \textbf{Regime ($H$)} & \textbf{Vol.\ diária} & \textbf{Declive MSD} & \textbf{$\rho_H(1)$} & \textbf{Fuga $+30\% / -20\%$} & \textbf{Presas} \\
+        \midrule
+        Subdifusão ($0.25$)   & $3.46\%$ & $0.501$ & $-0.293$ & $34.9\% \;/\; 12.1\%$ & $52.9\%$ \\
+        Normal ($0.50$)       & $0.87\%$ & $1.001$ & $+0.000$ & $17.9\% \;/\; \phantom{0}2.6\%$ & $79.5\%$ \\
+        Superdifusão ($0.75$) & $0.22\%$ & $1.497$ & $+0.414$ & $12.4\% \;/\; \phantom{0}1.1\%$ & $86.4\%$ \\
+        \bottomrule
+    \end{tabular}
+\end{table}
 
 \section{Conclusão}
-A integração da Física Estatística provou que os mercados podem ser rigidamente modelados por leis da termodinâmica. A difusão anómala introduzida pelo fBM revela que a geometria e "memória" do espaço afetam drasticamente as forças de colisão macroscópicas. Modelos estritamente markovianos mascaram a perigosidade de ambientes subdifusivos e negligenciam a força da inércia superdifusiva, provando-se a necessidade de métricas como o MSD e taxas de escape de Kramers para a correta avaliação de sistemas financeiros e económicos estocásticos.
+A aplicação da Física Estatística e do Movimento Browniano Fracionário permitiu estender o modelo difusivo clássico da disciplina para regimes com memória temporal. A simulação via fatorização de Cholesky validou quantitativamente o escalamento do MSD ($\propto t^{2H}$), a autocorrelação microscópica dos incrementos e o crescimento monotónico da Entropia de Shannon ao longo do tempo.
+
+Os resultados mostram que modelos puramente markovianos não captam o impacto da memória no risco de curto prazo: para a mesma dispersão anual, um ambiente subdifusivo exige choques diários muito mais intensos, multiplicando as colisões com fronteiras absorventes e o risco de perda, enquanto a superdifusão amortece as flutuações intra-anuais e retém a maioria das trajetórias dentro do poço de potencial.
 
 \vfill
 % --- REFERÊNCIAS ---
@@ -198,17 +214,17 @@ A integração da Física Estatística provou que os mercados podem ser rigidame
 
 \bibitem{sebenta}
 Patrício, P. (2026).
-\textit{Física Estatística Computacional}. Instituto Superior de Engenharia de Lisboa (ISEL).
+\textit{Física Estatística Computacional} (Apontamentos da Unidade Curricular). Instituto Superior de Engenharia de Lisboa (ISEL).
 
 \bibitem{metzler2014}
 Metzler, R., Jeon, J.-H., Cherstvy, A.~G., \& Barkai, E. (2014).
-\textit{Anomalous diffusion models and their properties: non-stationarity, non-ergodicity, and ageing at the centenary of von Smoluchowski's theory}.
-Physical Chemistry Chemical Physics, 16(44), 24128--24164. \href{https://doi.org/10.1039/C4CP03465A}{DOI: 10.1039/C4CP03465A}.
+Anomalous diffusion models and their properties: non-stationarity, non-ergodicity, and ageing at the centenary of von Smoluchowski's theory.
+\textit{Physical Chemistry Chemical Physics}, 16(44), 24128--24164. \href{https://doi.org/10.1039/C4CP03465A}{DOI: 10.1039/C4CP03465A}.
 
 \bibitem{hu2003}
 Hu, Y., \& \O{}ksendal, B. (2003).
-\textit{Fractional white noise calculus and applications to finance}.
-Infinite Dimensional Analysis, Quantum Probability and Related Topics, 6(01), 1--32. \href{https://doi.org/10.1142/S0219025703001110}{DOI: 10.1142/S0219025703001110}.
+Fractional white noise calculus and applications to finance.
+\textit{Infinite Dimensional Analysis, Quantum Probability and Related Topics}, 6(01), 1--32. \href{https://doi.org/10.1142/S0219025703001110}{DOI: 10.1142/S0219025703001110}.
 
 \end{thebibliography}
 
