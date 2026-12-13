@@ -1,0 +1,418 @@
+% !TEX TS-program = xelatex
+\documentclass[aspectratio=169,10pt]{beamer}
+
+% ==========================================
+% PACOTES E CODIFICAÇÃO (XeLaTeX / pdfLaTeX)
+% ==========================================
+\usepackage{iftex}
+\ifXeTeX
+    \usepackage{fontspec}
+\else
+    \usepackage[utf8]{inputenc}
+    \usepackage[T1]{fontenc}
+\fi
+\usepackage[portuguese]{babel}
+\usepackage{amsmath,amssymb,bm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric}
+
+\newcounter{slidefig}
+\newcommand{\figcap}[1]{%
+    \refstepcounter{slidefig}%
+    \par\vspace{0.06cm}%
+    {\scriptsize\color{cinzaTexto}\textbf{\color{escuro}Fig.~\theslidefig.} #1\par}%
+}
+
+% ==========================================
+% PALETA CROMÁTICA (IDÊNTICA AO CÓDIGO PYTHON)
+% ==========================================
+\definecolor{base}{HTML}{17B0B0}
+\definecolor{claro}{HTML}{97F2F2}
+\definecolor{escuro}{HTML}{083F3F}
+\definecolor{negro}{HTML}{031717}
+\definecolor{branco}{HTML}{E8FCFC}
+\definecolor{cinzaTexto}{HTML}{1F2933}
+\definecolor{cinzaSuave}{HTML}{F4FAFA}
+
+% ==========================================
+% CONFIGURAÇÃO VISUAL DO BEAMER
+% ==========================================
+\usetheme{default}
+\usecolortheme{default}
+\setbeamertemplate{navigation symbols}{}
+
+\setbeamercolor{background canvas}{bg=white}
+\setbeamercolor{normal text}{fg=cinzaTexto}
+\setbeamercolor{frametitle}{fg=escuro,bg=white}
+\setbeamercolor{title}{fg=escuro}
+\setbeamercolor{subtitle}{fg=base}
+\setbeamercolor{author}{fg=negro}
+\setbeamercolor{institute}{fg=cinzaTexto}
+\setbeamercolor{date}{fg=escuro}
+\setbeamercolor{itemize item}{fg=base}
+\setbeamercolor{itemize subitem}{fg=escuro}
+
+\setbeamerfont{title}{size=\Large,series=\bfseries}
+\setbeamerfont{subtitle}{size=\normalsize,series=\normalfont}
+\setbeamerfont{frametitle}{size=\large,series=\bfseries}
+
+% Cabeçalho de cada slide
+\setbeamertemplate{frametitle}{
+    \vspace{0.25cm}
+    \begin{beamercolorbox}[wd=\paperwidth,leftskip=0.6cm,rightskip=0.6cm]{frametitle}
+        \insertframetitle
+        \vspace{0.12cm}
+        \par{\color{base}\hrule height 1.2pt}
+    \end{beamercolorbox}
+}
+
+% Rodapé minimalista com numeração
+\setbeamertemplate{footline}{
+    \leavevmode%
+    \hbox{%
+        \begin{beamercolorbox}[wd=.78\paperwidth,ht=2.4ex,dp=1ex,leftskip=0.6cm]{institute}%
+            \tiny\color{escuro!75} Simulação de Mercados: Física Estatística \textbar\ Tiago Bernardo \& Gabriel Marques (DF--ISEL)
+        \end{beamercolorbox}%
+        \begin{beamercolorbox}[wd=.22\paperwidth,ht=2.4ex,dp=1ex,rightskip=0.6cm]{institute}%
+            \hfill\tiny\bfseries\color{escuro} \insertframenumber{} / \inserttotalframenumber
+        \end{beamercolorbox}%
+    }%
+    \vskip2pt%
+}
+
+% Caixa compacta para fórmulas ou conclusões-chave
+\newcommand{\eqbox}[1]{%
+    \vspace{0.10cm}
+    \noindent\fcolorbox{base}{branco}{%
+        \begin{minipage}{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}
+            \centering\vspace{0.08cm}
+            #1
+            \vspace{0.08cm}
+        \end{minipage}%
+    }
+    \vspace{0.10cm}
+}
+
+% Cartão de destaque (cor da borda, título, corpo)
+\newcommand{\card}[3]{%
+    \noindent\fcolorbox{#1}{cinzaSuave}{%
+        \begin{minipage}[t]{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}
+            \vspace{0.06cm}
+            {\small\bfseries\color{escuro}#2}\\[3pt]
+            {\footnotesize\color{cinzaTexto}#3}
+            \vspace{0.06cm}
+        \end{minipage}%
+    }%
+}
+
+% Indicador de referência discreto
+\newcommand{\refmark}[1]{%
+    \raisebox{0.6ex}{\scalebox{0.80}{\normalfont\tiny\color{cinzaTexto!40}[#1]}}%
+}
+
+% ==========================================
+% METADADOS
+% ==========================================
+\title{Simulação de Mercados}
+\subtitle{Difusão Anómala, Fuga de Kramers e Entropia de Shannon}
+\author{Tiago Bernardo (53117) \and Gabriel Marques (53087)}
+\institute{Licenciatura em Engenharia Física Aplicada --- ISEL}
+\date{Física Estatística --- 2026}
+
+\begin{document}
+
+% ==========================================
+% SLIDE 1: CAPA
+% ==========================================
+\begin{frame}[plain]
+    \begin{tikzpicture}[remember picture,overlay]
+        \fill[escuro] (current page.north west) rectangle ([xshift=0.38cm]current page.south west);
+        \fill[base] ([xshift=0.38cm]current page.north west) rectangle ([xshift=0.52cm]current page.south west);
+    \end{tikzpicture}
+    \vspace{1.05cm}
+    \hspace{0.8cm}
+    \begin{minipage}{0.86\textwidth}
+        {\small\bfseries\color{base} FÍSICA ESTATÍSTICA --- 2.º TRABALHO}\\[0.25cm]
+        {\LARGE\bfseries\color{escuro} Simulação de Mercados}\\[0.22cm]
+        {\large\color{cinzaTexto} Difusão Anómala, Fuga de Kramers e Entropia de Shannon}\\[0.55cm]
+        {\color{base}\rule{4.5cm}{1.5pt}}\\[0.55cm]
+        {\normalsize\bfseries\color{negro} Tiago Bernardo} {\small\color{cinzaTexto}(53117)} \quad\textbar\quad {\normalsize\bfseries\color{negro} Gabriel Marques} {\small\color{cinzaTexto}(53087)}\\[0.15cm]
+        {\small\color{cinzaTexto} Licenciatura em Engenharia Física Aplicada --- Departamento de Física, ISEL}\\[0.10cm]
+        {\footnotesize\color{escuro} Docente: Prof.\ Doutor Pedro Patrício \quad$\cdot$\quad 2026}
+    \end{minipage}
+\end{frame}
+
+% ==========================================
+% SLIDE 2: ANALOGIA FÍSICA E MOTIVAÇÃO
+% ==========================================
+\begin{frame}{Analogia Física: Da Difusão Clássica aos Mercados}
+    \begin{columns}[c,onlytextwidth]
+        \begin{column}{0.46\textwidth}
+            \begin{itemize}\setlength\itemsep{0.6em}
+                \item No \textbf{Capítulo~9}\refmark{1}, o movimento browniano descreve choques aleatórios \textbf{sem memória}.
+                \item O preço de um ativo flutua de forma análoga a uma partícula num \textbf{banho térmico}.
+                \item \textbf{Objetivo:} introduzir memória temporal e avaliar o seu efeito na dispersão, no risco e na entropia.
+            \end{itemize}
+        \end{column}
+
+        \begin{column}{0.51\textwidth}
+            \centering
+            \begin{tikzpicture}[every node/.style={font=\footnotesize}]
+                \node[draw=escuro, fill=branco, rounded corners=4pt, thick, text width=6.3cm, align=center, inner sep=6pt] (fis) {
+                    \textbf{\color{escuro}Correspondência Física $\longleftrightarrow$ Mercado}\\[4pt]
+                    Posição $\;\leftrightarrow\;$ Preço do ativo ($S_t$)\\
+                    Temperatura\refmark{1} $\;\leftrightarrow\;$ Volatilidade ($\sigma$)\\
+                    Deriva externa $\;\leftrightarrow\;$ Tendência média ($\mu$)
+                };
+
+                \node[draw=base, fill=cinzaSuave, rounded corners=4pt, thick, text width=6.3cm, align=center, inner sep=6pt, below=0.65cm of fis] (mem) {
+                    \textbf{\color{escuro}Extensão com Memória Temporal}\\[3pt]
+                    Movimento Browniano Fracionário (fBM)\refmark{3}
+                };
+
+                \node[draw=negro, fill=escuro, text=white, rounded corners=4pt, text width=6.3cm, align=center, inner sep=5.5pt, below=0.55cm of mem] (q) {
+                    \textbf{Impacto na dispersão, no risco e na entropia}
+                };
+
+                \draw[-{Stealth[length=3mm]}, ultra thick, base] (fis.south) -- node[right=4pt, font=\scriptsize\bfseries, color=escuro] {Expoente de Hurst ($H$)} (mem.north);
+                \draw[-{Stealth[length=3mm]}, ultra thick, escuro] (mem.south) -- (q.north);
+            \end{tikzpicture}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% ==========================================
+% SLIDE 3: MODELO E SIMULAÇÃO DE MONTE CARLO
+% ==========================================
+\begin{frame}{Modelo Estocástico e Simulação de Monte Carlo}
+    \begin{columns}[c,onlytextwidth]
+        \begin{column}{0.42\textwidth}
+            \begin{itemize}\setlength\itemsep{0.35em}
+                \item \textbf{Calibração (\texttt{VWCE.DE}):} $S_0 = 171.32$, $\mu = 11.1\%/\text{ano}$ e $\sigma = 13.8\%/\text{ano}$.
+                \item \textbf{Dinâmica multiplicativa}\refmark{2} generalizada com memória ($W_t^H$):
+            \end{itemize}
+            \eqbox{
+                $S_t = S_0 \exp\!\left(\mu t - \tfrac{1}{2}\sigma^2 t^{2H} + \sigma W_t^H\right)$
+            }
+            \begin{itemize}\setlength\itemsep{0.32em}
+                \item \textbf{Monte Carlo:} $N = 5\,000$ trajetórias em $T = 1\text{ ano}$ ($252$ passos diários).
+                \item \textbf{Fatorização de Cholesky}\refmark{4}: projeta choques independentes em trajetórias com memória exata.
+            \end{itemize}
+        \end{column}
+
+        \begin{column}{0.56\textwidth}
+            \centering
+            \includegraphics[width=\linewidth]{../Gráficos/01_trajetorias_mercado.png}
+            \figcap{Regime de referência sem memória ($H = 0.50$): $500$ trajetórias (de $5\,000$) e média do \textit{ensemble}.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% ==========================================
+% SLIDE 4: EXPOENTE DE HURST E REGIMES DE MEMÓRIA
+% ==========================================
+\begin{frame}{Expoente de Hurst e Regimes de Memória}
+    \vspace{0.15cm}
+    \begin{columns}[T,onlytextwidth]
+        \begin{column}{0.315\textwidth}
+            \card{claro}{Subdifusão ($H = 0.25$)}{
+                \textbf{Analogia: «Mola»}\\[4pt]
+                $\bullet$ Memória negativa ($\rho_1 \approx -0.29$)\refmark{3}.\\[3pt]
+                $\bullet$ Reversão elástica após cada choque.
+            }
+        \end{column}
+
+        \begin{column}{0.315\textwidth}
+            \card{base}{Difusão Normal ($H = 0.50$)}{
+                \textbf{Analogia: «Sem Memória»}\\[4pt]
+                $\bullet$ Incrementos independentes ($\rho_1 = 0$)\refmark{1}.\\[3pt]
+                $\bullet$ Caso clássico do Capítulo~9.
+            }
+        \end{column}
+
+        \begin{column}{0.315\textwidth}
+            \card{escuro}{Superdifusão ($H = 0.75$)}{
+                \textbf{Analogia: «Inércia»}\\[4pt]
+                $\bullet$ Memória positiva ($\rho_1 \approx +0.41$)\refmark{3}.\\[3pt]
+                $\bullet$ Tendências suaves e persistentes.
+            }
+        \end{column}
+    \end{columns}
+
+    \vspace{0.55cm}
+    \eqbox{
+        \small\textbf{\color{escuro}Condição de comparação:} os três regimes são normalizados para apresentarem \textbf{exatamente a mesma variância ao fim de 1 ano} ($\sigma = 13.8\%$).
+    }
+\end{frame}
+
+% ==========================================
+% SLIDE 5: EFEITO DA MEMÓRIA NA TRAJETÓRIA
+% ==========================================
+\begin{frame}{Efeito da Memória na Trajetória}
+    \begin{columns}[c,onlytextwidth]
+        \begin{column}{0.41\textwidth}
+            \begin{itemize}\setlength\itemsep{0.45em}
+                \item Aplicou-se a \textbf{mesma sequência de choques gaussianos} nos três regimes.
+                \item Para igualar a dispersão anual, o choque diário escala como $\sigma\,\Delta t^H$:
+            \end{itemize}
+            \eqbox{
+                \footnotesize
+                \textbf{Subdifusão ($H=0.25$):} $3.46\%/\text{dia}$ \quad (\textbf{$4\times$})\\[2pt]
+                \textbf{Normal ($H=0.50$):} $0.87\%/\text{dia}$\\[2pt]
+                \textbf{Superdifusão ($H=0.75$):} $0.22\%/\text{dia}$
+            }
+            \begin{itemize}\setlength\itemsep{0.30em}
+                \item A subdifusão gera oscilações bruscas; a superdifusão suaviza a trajetória.
+            \end{itemize}
+        \end{column}
+
+        \begin{column}{0.57\textwidth}
+            \centering
+            \includegraphics[width=\linewidth]{../Gráficos/07_difusao_fracionaria.png}
+            \figcap{A mesma partícula submetida aos mesmos choques térmicos nos três regimes.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% ==========================================
+% SLIDE 6: VALIDAÇÃO ESTATÍSTICA (MSD E AUTOCORRELAÇÃO)
+% ==========================================
+\begin{frame}{Validação Estatística: MSD e Autocorrelação}
+    \begin{columns}[T,onlytextwidth]
+        \begin{column}{0.485\textwidth}
+            \centering
+            \includegraphics[width=\linewidth,height=0.57\textheight,keepaspectratio]{../Gráficos/10_deslocamento_quadratico_medio.png}
+            \figcap{\textbf{MSD} ($\propto t^{2H}$): declives $0.501$, $1.001$\refmark{1} e $1.497$\refmark{3}.}
+        \end{column}
+
+        \begin{column}{0.485\textwidth}
+            \centering
+            \includegraphics[width=\linewidth,height=0.57\textheight,keepaspectratio]{../Gráficos/11_autocorrelacao_microestados.png}
+            \figcap{\textbf{Autocorrelação \textit{lag-1}:} ajuste exato a $\rho_H(1)=2^{2H-1}-1$\refmark{3}.}
+        \end{column}
+    \end{columns}
+
+    \vspace{0.20cm}
+    \eqbox{
+        \footnotesize As três curvas de MSD convergem em $t = 1\text{ ano}$, confirmando igual dispersão anual com dinâmicas intra-anuais distintas.
+    }
+\end{frame}
+
+% ==========================================
+% SLIDE 7: FUGA DE KRAMERS E PARADOXO DO ATRITO
+% ==========================================
+\begin{frame}{Fuga de Kramers e o Paradoxo do Atrito}
+    \begin{columns}[c,onlytextwidth]
+        \begin{column}{0.43\textwidth}
+            \begin{itemize}\setlength\itemsep{0.35em}
+                \item \textbf{Barreiras absorventes}\refmark{5,6}: limites assimétricos em \textbf{$+30\%$ (lucro)} e \textbf{$-20\%$ (perda)}.
+                \item \textbf{Paradoxo do Atrito:} apesar da reversão à média, os choques diários $4\times$ maiores provocam colisões muito mais precoces na subdifusão.
+            \end{itemize}
+            \eqbox{
+                \footnotesize
+                \textbf{Perdas ($-20\%$):} \textbf{$12.1\%$} (Sub) vs.\ $2.6\%$ (Norm) e $1.1\%$ (Sup)\\[2pt]
+                \textbf{Sobrevivência:} $52.9\%$ (Sub) vs.\ \textbf{$86.4\%$} (Sup)
+            }
+        \end{column}
+
+        \begin{column}{0.55\textwidth}
+            \centering
+            \includegraphics[width=\linewidth]{../Gráficos/08_fuga_kramers.png}
+            \figcap{Tempos de primeira passagem nas fronteiras ($+30\% / -20\%$). Linhas pontilhadas: tempo médio de fuga.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% ==========================================
+% SLIDE 8: SETA DO TEMPO E ENTROPIA DE SHANNON
+% ==========================================
+\begin{frame}{Seta do Tempo e Entropia de Shannon}
+    \begin{columns}[c,onlytextwidth]
+        \begin{column}{0.42\textwidth}
+            \begin{itemize}\setlength\itemsep{0.35em}
+                \item \textbf{Analogia da gota de tinta:} todas as trajetórias partem de $S_0 = 171.32$ ($\mathcal{H}(0) = 0\text{ bits}$).
+                \item Medida discreta\refmark{1} em intervalos fixos ($\Delta S = 2$):
+            \end{itemize}
+            \eqbox{
+                $\mathcal{H}(t) = -\sum_i p_i(t)\log_2 p_i(t)$
+            }
+            \begin{itemize}\setlength\itemsep{0.30em}
+                \item \textbf{Dia 1:} $3.63\text{ bits}$ (Sub) vs.\ $1.72$ (Norm) e $0.30$ (Sup).
+                \item \textbf{Fim do ano:} convergência nos três regimes para \textbf{$5.73\text{ bits}$}.
+            \end{itemize}
+        \end{column}
+
+        \begin{column}{0.56\textwidth}
+            \centering
+            \includegraphics[width=\linewidth]{../Gráficos/12_entropia_shannon.png}
+            \figcap{Evolução monotónica da Entropia de Shannon no \textit{ensemble} (em \textit{bits}, $\Delta S = 2$).}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% ==========================================
+% SLIDE 9: SÍNTESE DOS RESULTADOS
+% ==========================================
+\begin{frame}{Síntese dos Resultados}
+    \centering
+    \footnotesize
+    \setlength{\tabcolsep}{7pt}
+    \begin{tabular}{@{}lcccc@{}}
+        \toprule
+        \textbf{Regime ($H$)} & \textbf{Vol.\ diária} & \textbf{Fuga $+30\% / -20\%$} & \textbf{Presas} & \textbf{Entropia (Dia 1 $\to$ 1 ano)} \\
+        \midrule
+        Subdifusão ($0.25$)   & $3.46\%$ & $34.9\% \;/\; \mathbf{12.1\%}$ & $52.9\%$ & $3.63 \to 5.73\text{ bits}$ \\
+        Normal ($0.50$)       & $0.87\%$ & $17.9\% \;/\; \phantom{0}2.6\%$ & $79.5\%$ & $1.72 \to 5.73\text{ bits}$ \\
+        Superdifusão ($0.75$) & $0.22\%$ & $12.4\% \;/\; \phantom{0}1.1\%$ & $\mathbf{86.4\%}$ & $0.30 \to 5.73\text{ bits}$ \\
+        \bottomrule
+    \end{tabular}
+
+    \vspace{0.42cm}
+    \begin{columns}[T,onlytextwidth]
+        \begin{column}{0.315\textwidth}
+            \card{claro}{1. Memória e Risco}{
+                A mesma volatilidade anual pode esconder perfis de risco diário muito diferentes.
+            }
+        \end{column}
+        \begin{column}{0.315\textwidth}
+            \card{base}{2. Paradoxo do Atrito}{
+                A subdifusão exige choques diários intensos, quintuplicando a fuga de perda face ao caso normal.
+            }
+        \end{column}
+        \begin{column}{0.315\textwidth}
+            \card{escuro}{3. Contributo Físico}{
+                MSD, Fuga de Kramers e Entropia expõem comportamentos invisíveis em modelos sem memória.
+            }
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% ==========================================
+% SLIDE 10: REFERÊNCIAS E REPOSITÓRIO
+% ==========================================
+\begin{frame}{Referências Bibliográficas}
+    \vspace{0.05cm}
+    \footnotesize
+    \begin{enumerate}\setlength\itemsep{0.34em}
+        \item[{\color{escuro!70}[1]}] P.~Patrício, \emph{Física Estatística Computacional} (Apontamentos da Unidade Curricular). Lisboa: ISEL, 2026.
+        \item[{\color{escuro!70}[2]}] O.~Peters and W.~Klein, ``Ergodicity breaking in geometric Brownian motion,'' \emph{Phys.\ Rev.\ Lett.}, vol.~110, no.~10, 100603, 2013.
+        \item[{\color{escuro!70}[3]}] T.~Guggenberger, A.~Chechkin, and R.~Metzler, ``Fractional Brownian motion in superharmonic potentials and non-Boltzmann stationary distributions,'' \emph{J.\ Phys.\ A: Math.\ Theor.}, vol.~54, no.~29, 29LT01, 2021.
+        \item[{\color{escuro!70}[4]}] P.~A.~Bilokon and Y.~C.~C.~Wong, ``Efficient simulation of fractional Brownian motion,'' \emph{J.\ Appl.\ Probab.}, vol.~63, no.~3, pp.~1129--1154, 2026.
+        \item[{\color{escuro!70}[5]}] O.~Yu.~Sliusarenko \emph{et al.}, ``Kramers-like escape driven by fractional Gaussian noise,'' \emph{Phys.\ Rev.\ E}, vol.~81, no.~4, 041119, 2010.
+        \item[{\color{escuro!70}[6]}] T.~Vojta and A.~Warhover, ``Probability density of fractional Brownian motion and the fractional Langevin equation with absorbing walls,'' \emph{J.\ Stat.\ Mech.}, 033215, 2021.
+    \end{enumerate}
+
+    \vspace{0.40cm}
+    \noindent\fcolorbox{base!70}{cinzaSuave}{%
+        \begin{minipage}{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}
+            \vspace{0.05cm}
+            {\scriptsize\color{cinzaTexto}\textbf{\color{escuro}Repositório (código-fonte e simulações):} \texttt{github.com/tiagobbernardo/FE-Simulacao\_Mercado-Monte\_Carlo}}
+            \vspace{0.05cm}
+        \end{minipage}%
+    }
+\end{frame}
+
+\end{document}
