@@ -112,7 +112,7 @@ e a estrutura de memória do processo $W_t^H$ é totalmente determinada pela sua
 \end{equation}
 
 \subsection{Regimes Difusivos e Memória}
-O expoente de Hurst $H$ controla a estrutura de correlação dos incrementos do ruído gaussiano fracionário (fGn) de igual duração $\Delta t$. A partir da autocovariância discreta dos incrementos \cite{guggenberger2021}, obtém-se a autocorrelação teórica a um passo (\textit{lag-1}), $\rho_H(1) = 2^{2H-1} - 1$:
+O expoente de Hurst $H$ controla a estrutura de correlação dos incrementos do ruído gaussiano fracionário (fGN) de igual duração $\Delta t$. A partir da autocovariância discreta dos incrementos \cite{guggenberger2021}, obtém-se a autocorrelação teórica a um passo (\textit{lag-1}), $\rho_H(1) = 2^{2H-1} - 1$:
 \begin{itemize}
     \item \textbf{Subdifusão ($H = 0.25$):} Autocorrelação negativa ($\rho_{0.25}(1) \approx -0.293$) \cite{guggenberger2021}. O meio comporta-se como uma «mola» com reversão elástica: variações num sentido tendem a ser compensadas no passo seguinte.
     \item \textbf{Difusão Normal ($H = 0.50$):} Passeio aleatório clássico sem memória \cite{sebenta}, em que incrementos disjuntos são não correlacionados ($\langle \Delta W_t^{0.5}\,\Delta W_{t+\Delta t}^{0.5} \rangle = 0$, $\rho_{0.50}(1) = 0$).
@@ -120,7 +120,7 @@ O expoente de Hurst $H$ controla a estrutura de correlação dos incrementos do 
 \end{itemize}
 
 \section{Metodologia Computacional}
-Simulou-se em Python um \textit{ensemble} de Monte Carlo de $N = 5\,000$ trajetórias ao longo de $T = 1.0\text{ ano}$, dividido em $252$ passos diários ($\Delta t = 1/252\text{ ano}$). Os parâmetros foram calibrados a partir de dados reais do ETF \texttt{VWCE.DE}: $S_0 = 171.32$, $\mu = 0.111\text{ ano}^{-1}$ e $\sigma = 0.138$ (anualizado).
+Simulou-se em Python um \textit{ensemble} de Monte Carlo de $N = 5\,000$ trajetórias ao longo de $T = 1.0\text{ ano}$, dividido em $252$ passos diários ($\Delta t = 1/252\text{ ano}$). Os parâmetros ($S_0 = 171.32$, $\mu = 0.111\text{ ano}^{-1}$ e $\sigma = 0.138$, anualizado) foram calibrados a partir de uma amostra histórica de $5\text{ anos}$ do ETF \texttt{VWCE.DE}, obtida a 31 de outubro de 2026 através da biblioteca \texttt{yfinance} (API do Yahoo!~Finance).
 
 Para gerar trajetórias com a memória temporal da Eq.~\eqref{eq:cov}, construiu-se a matriz de covariância $\mathbf{\Sigma}$ ($253 \times 253$) entre todos os pares de instantes temporais, somando-se um termo de regularização $10^{-8}\mathbf{I}$ na diagonal para evitar a singularidade em $t = 0$. Aplicou-se então a fatorização de Cholesky ($\mathbf{\Sigma} = \mathbf{L}\mathbf{L}^\top$) \cite{bilokon2026}, que transforma um vetor de choques gaussianos independentes $\mathbf{z}$ num processo correlacionado $\mathbf{W}^H = \mathbf{L}\mathbf{z}$ com a covariância exata pretendida. Como o fator triangular $\mathbf{L}$ depende apenas de $H$, é calculado uma única vez por regime e multiplicado em bloco pela mesma matriz $\mathbf{Z}$ ($253 \times 5\,000$) de números aleatórios independentes, gerando eficientemente todas as trajetórias \cite{bilokon2026} antes de aplicar a expressão \eqref{eq:solucao}.
 
@@ -153,7 +153,7 @@ Removendo a componente determinística da Eq.~\eqref{eq:solucao}, analisou-se a 
     \label{fig:msd}
 \end{figure}
 
-A autocorrelação \textit{lag-1} dos incrementos do \textit{ensemble} (Figura~\ref{fig:autocorr}) confirma o comportamento microscópico previsto para o fGn \cite{guggenberger2021}: $-0.293$ na subdifusão (reversão), $0.000$ na difusão normal (ausência de memória) e $+0.414$ na superdifusão (persistência).
+A autocorrelação \textit{lag-1} dos incrementos do \textit{ensemble} (Figura~\ref{fig:autocorr}) confirma o comportamento microscópico previsto para o fGN \cite{guggenberger2021}: $-0.293$ na subdifusão (reversão), $0.000$ na difusão normal (ausência de memória) e $+0.414$ na superdifusão (persistência).
 
 \begin{figure}[htb]
     \centering
@@ -174,7 +174,7 @@ Em analogia com o problema de fuga de Kramers impulsionado por ruído gaussiano 
 \end{figure}
 \vspace{2em}
 
-A Figura~\ref{fig:kramers} evidencia o chamado \textbf{Paradoxo do Atrito}: para que um processo subdifusivo atinja a mesma variância anual apesar da reversão à média \cite{guggenberger2021}, exige choques diários $4\times$ mais intensos do que na difusão normal. Em consonância com os resultados para fuga de Kramers sob fGn \cite{sliusarenko2010} e para fBM confinado entre paredes absorventes \cite{vojta2021}, a redução do expoente $H$ acelera a fuga e diminui a probabilidade de sobrevivência no intervalo: a subdifusão regista apenas $52.9\%$ de trajetórias presas no poço, com $34.9\%$ a atingir a barreira superior ($+30\%$) e $12.1\%$ a atingir a barreira de perda ($-20\%$) — quase cinco vezes mais do que na difusão normal ($2.6\%$) e onze vezes mais do que na superdifusão ($1.1\%$). Por sua vez, a superdifusão retém $86.4\%$ das partículas dentro do poço durante todo o ano.
+A Figura~\ref{fig:kramers} evidencia o chamado \textbf{Paradoxo do Atrito}: para que um processo subdifusivo atinja a mesma variância anual apesar da reversão à média \cite{guggenberger2021}, exige choques diários $4\times$ mais intensos do que na difusão normal. Em consonância com os resultados para fuga de Kramers sob fGN \cite{sliusarenko2010} e para fBM confinado entre paredes absorventes \cite{vojta2021}, a redução do expoente $H$ acelera a fuga e diminui a probabilidade de sobrevivência no intervalo: a subdifusão regista apenas $52.9\%$ de trajetórias presas no poço, com $34.9\%$ a atingir a barreira superior ($+30\%$) e $12.1\%$ a atingir a barreira de perda ($-20\%$) — quase cinco vezes mais do que na difusão normal ($2.6\%$) e onze vezes mais do que na superdifusão ($1.1\%$). Por sua vez, a superdifusão retém $86.4\%$ das partículas dentro do poço durante todo o ano.
 
 \newpage
 \subsection{A Seta do Tempo e Entropia de Shannon}
@@ -212,9 +212,11 @@ A Tabela~\ref{tab:resumo} sintetiza os resultados obtidos para os três regimes 
 
 \newpage
 \section{Conclusão}
-A aplicação da Física Estatística e do Movimento Browniano Fracionário permitiu estender o modelo difusivo clássico da disciplina para regimes com memória temporal. A simulação via fatorização de Cholesky validou quantitativamente o escalamento do MSD ($\propto t^{2H}$), a autocorrelação microscópica dos incrementos e o crescimento monotónico da Entropia de Shannon ao longo do tempo.
+A aplicação de ferramentas da Física Estatística e do Movimento Browniano Fracionário permitiu estender o modelo difusivo clássico da disciplina para dinâmicas com memória temporal. A simulação de Monte Carlo via fatorização de Cholesky ($N = 5\,000$ trajetórias calibradas a partir do ETF \texttt{VWCE.DE}) validou quantitativamente os três regimes: os declives do MSD ($\propto t^{2H}$), a autocorrelação \textit{lag-1} dos incrementos ($-0.293$, $0.000$ e $+0.414$) e o crescimento monotónico da Entropia de Shannon até à convergência em $5.73\text{ bits}$ ao fim de um ano.
 
-Os resultados mostram que modelos puramente markovianos não captam o impacto da memória no risco de curto prazo: para a mesma dispersão anual, um ambiente subdifusivo exige choques diários muito mais intensos, multiplicando as colisões com fronteiras absorventes e o risco de perda, enquanto a superdifusão amortece as flutuações intra-anuais e retém a maioria das trajetórias dentro do poço de potencial.
+O principal resultado físico do estudo é que igual volatilidade anual ($\sigma = 13.8\%$) não implica igual risco. No problema das fronteiras absorventes ($+30\% / -20\%$), o \textbf{Paradoxo do Atrito} mostra que a subdifusão exige choques diários quatro vezes mais intensos ($3.46\%$ face a $0.87\%$) para compensar a reversão à média. Consequentemente, a sobrevivência no poço cai para $52.9\%$ (contra $86.4\%$ na superdifusão), a probabilidade de perda quase quintuplica face ao caso normal ($12.1\%$ contra $2.6\%$) e o rácio ganho/perda degrada-se de cerca de $11:1$ na superdifusão para menos de $3:1$ na subdifusão.
+
+A análise evidencia ainda o papel da escala temporal: para $t < 1\text{ ano}$, os choques subdifusivos espalham a incerteza muito mais depressa ($3.63\text{ bits}$ no dia~1), mas o declive superior da superdifusão ($t^{1.50}$) dominaria em horizontes mais longos. Assim, observáveis físicos como o MSD, os tempos de primeira passagem e a entropia revelam riscos estruturais invisíveis em modelos puramente markovianos.
 
 \vfill
 % --- REFERÊNCIAS ---
@@ -247,13 +249,13 @@ Sliusarenko, O.~Yu., Gonchar, V.~Yu., Chechkin, A.~V., Sokolov, I.~M., \& Metzle
 Kramers-like escape driven by fractional Gaussian noise.
 \textit{Physical Review E}, 81(4), 041119.
 \href{https://doi.org/10.1103/PhysRevE.81.041119}{DOI: 10.1103/PhysRevE.81.041119}.
+(\href{https://arxiv.org/abs/1002.1911}{arXiv:1002.1911})
 
 \bibitem{vojta2021}
 Vojta, T., \& Warhover, A. (2021).
 Probability density of fractional Brownian motion and the fractional Langevin equation with absorbing walls.
 \textit{Journal of Statistical Mechanics: Theory and Experiment}, 2021, 033215.
-\href{https://doi.org/10.1088/1742-5468/abe700}{DOI: 10.1088/1742-5468/abe700}
-(\href{https://arxiv.org/abs/2012.03142}{arXiv:2012.03142}).
+\href{https://doi.org/10.1088/1742-5468/abe700}{DOI: 10.1088/1742-5468/abe700}.
 
 \end{thebibliography}
 
