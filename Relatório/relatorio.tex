@@ -76,29 +76,28 @@ Este relatório aplica conceitos da Física Estatística à modelação estocás
 \section{Introdução}
 Na unidade curricular de Física Estatística \cite{sebenta}, o estudo do movimento browniano (Capítulo~9) mostra como uma partícula sujeita a choques aleatórios num banho térmico evolui segundo um processo sem memória, cuja variância cresce linearmente com o tempo. Nos mercados financeiros, o preço de um ativo exibe flutuações análogas às de uma partícula num meio ruidoso, mas frequentemente com correlações temporais que afastam o sistema da difusão normal.
 
-Enquanto a sebenta introduz a difusão anómala através de passeios aleatórios de Lévy \cite{sebenta}, outra abordagem relevante consiste em incorporar memória nos incrementos do ruído mediante o Movimento Browniano Fracionário (fBM) \cite{metzler2014}. O objetivo deste trabalho é construir um motor de simulação de Monte Carlo com $5\,000$ trajetórias para comparar diretamente três regimes — subdifusão, difusão normal e superdifusão — analisando como a memória do sistema altera a dispersão espacial, o risco de colisão com barreiras absorventes e o crescimento da entropia.
+Enquanto a sebenta introduz a difusão anómala através de passeios aleatórios de Lévy \cite{sebenta}, outra abordagem relevante consiste em incorporar memória nos incrementos do ruído mediante o Movimento Browniano Fracionário (fBM) \cite{guggenberger2021}. O objetivo deste trabalho é construir um motor de simulação de Monte Carlo com $5\,000$ trajetórias para comparar diretamente três regimes — subdifusão, difusão normal e superdifusão — analisando como a memória do sistema altera a dispersão espacial, o risco de colisão com barreiras absorventes e o crescimento da entropia.
 
 \section{Fundamentação Teórica}
 
 \subsection{Equação de Langevin Adaptada e Movimento Browniano Fracionário}
-Em analogia com a equação de Langevin para o movimento browniano \cite{sebenta}, a modelação de ativos financeiros exige ruído multiplicativo para refletir variações relativas de preço. No caso clássico sem memória, esta adaptação conduz ao Movimento Browniano Geométrico (GBM), formulado na convenção de Itô como $dS_t = \mu S_t\,dt + \sigma S_t\,dW_t$ \cite{peters2013}, onde a volatilidade desempenha o papel da agitação térmica (temperatura do banho) \cite{sebenta}. Como demonstrado por Peters e Klein \cite{peters2013}, a natureza multiplicativa do ruído induz uma correção negativa $-\frac{1}{2}\sigma^2 t$ na evolução logarítmica, separando a taxa de crescimento média do \textit{ensemble} ($\mu$) da taxa temporal típica de uma realização individual ($\mu - \frac{1}{2}\sigma^2$).
-
-Para incorporar memória temporal na dinâmica, generaliza-se o processo de Wiener clássico $W_t$ para um processo de Wiener fracionário $W_t^H$:
+Em analogia com a equação de Langevin para o movimento browniano \cite{sebenta}, a modelação de ativos financeiros recorre a ruído multiplicativo para refletir variações relativas de preço. No caso clássico sem memória ($H = 0.50$), esta adaptação conduz ao Movimento Browniano Geométrico (GBM), formulado na convenção de Itô por \cite{peters2013}:
 \begin{equation}
-dS_t = \mu S_t\,dt + \sigma S_t\,dW_t^H.
+dS_t = \mu S_t\,dt + \sigma S_t\,dW_t,
 \label{eq:sde}
 \end{equation}
+onde a volatilidade desempenha o papel da agitação térmica (temperatura do banho) \cite{sebenta}. Como demonstrado por Peters e Klein \cite{peters2013}, a solução exata desta equação, $S_t = S_0 \exp\!\left[\left(\mu - \frac{1}{2}\sigma^2\right)t + \sigma W_t\right]$, exibe uma correção negativa $-\frac{1}{2}\sigma^2 t$ na evolução logarítmica que separa a taxa de crescimento média do \textit{ensemble} ($\mu$, com $\langle S_t \rangle = S_0 e^{\mu t}$) da taxa temporal típica de uma realização individual ($\mu - \frac{1}{2}\sigma^2$).
 
-Recorrendo ao cálculo estocástico fracionário, Hu e \O{}ksendal \cite{hu2003} estabeleceram a solução analítica exata desta equação, que recupera a solução clássica de Itô \cite{peters2013} no limite $H = 0.50$:
+Para incorporar memória temporal na dinâmica, substitui-se o processo de Wiener clássico $W_t$ pelo Movimento Browniano Fracionário $W_t^H$ \cite{guggenberger2021, bilokon2026}, um processo gaussiano centrado de variância $\langle (W_t^H)^2 \rangle = t^{2H}$. Como a propriedade gaussiana implica $\langle e^{\sigma W_t^H} \rangle = e^{\frac{1}{2}\sigma^2 t^{2H}}$, impõe-se a preservação da mesma média do \textit{ensemble} ($\langle S_t \rangle = S_0 e^{\mu t}$) nos três regimes, obtendo-se a generalização exponencial:
 \begin{equation}
 S_t = S_0 \exp\!\left(\mu t - \frac{1}{2}\sigma^2 t^{2H} + \sigma W_t^H\right),
 \label{eq:solucao}
 \end{equation}
-com o tempo $t$ expresso em anos, garantindo que a variância estocástica acumulada em $T = 1\text{ ano}$ seja igual a $\sigma^2$ nos três regimes. Nesta formulação:
+que recupera exatamente a solução clássica de Itô \cite{peters2013} para $H = 0.50$. Com o tempo $t$ expresso em anos, garante-se que a variância estocástica acumulada em $T = 1\text{ ano}$ seja igual a $\sigma^2$ nos três regimes. Nesta formulação:
 \begin{itemize}
-    \item $\mu$ é o \textbf{Coeficiente de Advecção (\textit{drift})}, em $\text{ano}^{-1}$, correspondente à tendência média do sistema;
+    \item $\mu$ é o \textbf{Coeficiente de advecção (\textit{drift})}, em $\text{ano}^{-1}$, correspondente à tendência média do sistema;
     \item $\sigma$ é a \textbf{volatilidade anualizada}, análoga à amplitude térmica do banho \cite{sebenta};
-    \item $W_t^H$ é o processo de Wiener fracionário governado pelo \textbf{expoente de Hurst} ($H \in \,]0, 1[$) \cite{metzler2014}.
+    \item $W_t^H$ é o processo de Wiener fracionário governado pelo \textbf{expoente de Hurst} ($H \in \,]0, 1[$) \cite{guggenberger2021}.
 \end{itemize}
 
 Os microestados elementares definem-se pelos retornos logarítmicos entre passos sucessivos:
@@ -106,24 +105,24 @@ Os microestados elementares definem-se pelos retornos logarítmicos entre passos
 \Delta x_t = \ln\!\left(\frac{S_{t+\Delta t}}{S_t}\right),
 \label{eq:microestado}
 \end{equation}
-e a estrutura de memória do processo $W_t^H$ é totalmente determinada pela sua função de covariância \cite{metzler2014}:
+e a estrutura de memória do processo $W_t^H$ é totalmente determinada pela sua função de covariância \cite{guggenberger2021, bilokon2026}:
 \begin{equation}
 \langle W_t^H W_s^H \rangle = \frac{1}{2}\left(t^{2H} + s^{2H} - |t - s|^{2H}\right).
 \label{eq:cov}
 \end{equation}
 
 \subsection{Regimes Difusivos e Memória}
-O expoente de Hurst $H$ controla a correlação entre incrementos consecutivos de igual duração $\Delta t$, cuja autocorrelação teórica a um passo (\textit{lag-1}) é $\rho_H(1) = 2^{2H-1} - 1$ \cite{metzler2014}:
+O expoente de Hurst $H$ controla a estrutura de correlação dos incrementos do ruído gaussiano fracionário (fGn) de igual duração $\Delta t$. A partir da autocovariância discreta dos incrementos \cite{guggenberger2021}, obtém-se a autocorrelação teórica a um passo (\textit{lag-1}), $\rho_H(1) = 2^{2H-1} - 1$:
 \begin{itemize}
-    \item \textbf{Subdifusão ($H = 0.25$):} Autocorrelação negativa ($\rho_{0.25}(1) \approx -0.293$). O meio comporta-se como uma «mola» com reversão elástica: variações num sentido tendem a ser compensadas no passo seguinte.
+    \item \textbf{Subdifusão ($H = 0.25$):} Autocorrelação negativa ($\rho_{0.25}(1) \approx -0.293$) \cite{guggenberger2021}. O meio comporta-se como uma «mola» com reversão elástica: variações num sentido tendem a ser compensadas no passo seguinte.
     \item \textbf{Difusão Normal ($H = 0.50$):} Passeio aleatório clássico sem memória \cite{sebenta}, em que incrementos disjuntos são não correlacionados ($\langle \Delta W_t^{0.5}\,\Delta W_{t+\Delta t}^{0.5} \rangle = 0$, $\rho_{0.50}(1) = 0$).
-    \item \textbf{Superdifusão ($H = 0.75$):} Autocorrelação positiva ($\rho_{0.75}(1) \approx +0.414$). Predomina a persistência direcional (inércia), prolongando tendências consecutivas.
+    \item \textbf{Superdifusão ($H = 0.75$):} Autocorrelação positiva ($\rho_{0.75}(1) \approx +0.414$) \cite{guggenberger2021}. Predomina a persistência direcional (inércia), prolongando tendências consecutivas.
 \end{itemize}
 
 \section{Metodologia Computacional}
 Simulou-se em Python um \textit{ensemble} de Monte Carlo de $N = 5\,000$ trajetórias ao longo de $T = 1.0\text{ ano}$, dividido em $252$ passos diários ($\Delta t = 1/252\text{ ano}$). Os parâmetros foram calibrados a partir de dados reais do ETF \texttt{VWCE.DE}: $S_0 = 171.32$, $\mu = 0.111\text{ ano}^{-1}$ e $\sigma = 0.138$ (anualizado).
 
-Para gerar o ruído correlacionado $W_t^H$ de forma exata, construiu-se a matriz de covariância da Eq.~\eqref{eq:cov} (regularizada com $10^{-8} I$ para estabilidade numérica em $t = 0$) e aplicou-se a fatorização de Cholesky. A mesma sequência de números aleatórios gaussianos foi projetada nos três regimes, aplicando-se diretamente a solução analítica \eqref{eq:solucao}. A Figura~\ref{fig:base_mercado} mostra o caso de referência ($H = 0.50$), evidenciando o cone de dispersão térmica em torno da média esperada.
+Para gerar trajetórias com a memória temporal da Eq.~\eqref{eq:cov}, construiu-se a matriz de covariância $\mathbf{\Sigma}$ ($253 \times 253$) entre todos os pares de instantes temporais, somando-se um termo de regularização $10^{-8}\mathbf{I}$ na diagonal para evitar a singularidade em $t = 0$. Aplicou-se então a fatorização de Cholesky ($\mathbf{\Sigma} = \mathbf{L}\mathbf{L}^\top$) \cite{bilokon2026}, que transforma um vetor de choques gaussianos independentes $\mathbf{z}$ num processo correlacionado $\mathbf{W}^H = \mathbf{L}\mathbf{z}$ com a covariância exata pretendida. Como o fator triangular $\mathbf{L}$ depende apenas de $H$, é calculado uma única vez por regime e multiplicado em bloco pela mesma matriz $\mathbf{Z}$ ($253 \times 5\,000$) de números aleatórios independentes, gerando eficientemente todas as trajetórias \cite{bilokon2026} antes de aplicar a expressão \eqref{eq:solucao}.
 
 \begin{figure}[htb]
     \centering
@@ -145,7 +144,7 @@ Submetendo a mesma partícula aos mesmos choques gaussianos nos três regimes (F
 \end{figure}
 
 \subsection{Deslocamento Quadrático Médio (MSD) e Autocorrelação}
-Removendo a componente determinística da Eq.~\eqref{eq:solucao}, analisou-se a variância estocástica do \textit{ensemble}, $\text{MSD}(t) = \langle x^2(t) \rangle \propto t^{2H}$. Na Figura~\ref{fig:msd}, em escala log-log, confirma-se o crescimento linear da difusão normal estudado na disciplina \cite{sebenta} (declive empírico $1.001$) e as leis de potência anómalas \cite{metzler2014} para a subdifusão ($0.501$, teórico $0.50$) e a superdifusão ($1.497$, teórico $1.50$).
+Removendo a componente determinística da Eq.~\eqref{eq:solucao}, analisou-se a variância estocástica do \textit{ensemble}, $\text{MSD}(t) = \langle x^2(t) \rangle \propto t^{2H}$. Na Figura~\ref{fig:msd}, em escala log-log, confirma-se o crescimento linear da difusão normal estudado na disciplina \cite{sebenta} (declive empírico $1.001$) e as leis de potência anómalas \cite{guggenberger2021} para a subdifusão ($0.501$, teórico $0.50$) e a superdifusão ($1.497$, teórico $1.50$).
 
 \begin{figure}[htb]
     \centering
@@ -154,7 +153,7 @@ Removendo a componente determinística da Eq.~\eqref{eq:solucao}, analisou-se a 
     \label{fig:msd}
 \end{figure}
 
-A autocorrelação \textit{lag-1} dos incrementos do \textit{ensemble} (Figura~\ref{fig:autocorr}) confirma o comportamento microscópico previsto: $-0.293$ na subdifusão (reversão), $0.000$ na difusão normal (ausência de memória) e $+0.414$ na superdifusão (persistência).
+A autocorrelação \textit{lag-1} dos incrementos do \textit{ensemble} (Figura~\ref{fig:autocorr}) confirma o comportamento microscópico previsto para o fGn \cite{guggenberger2021}: $-0.293$ na subdifusão (reversão), $0.000$ na difusão normal (ausência de memória) e $+0.414$ na superdifusão (persistência).
 
 \begin{figure}[htb]
     \centering
@@ -164,7 +163,7 @@ A autocorrelação \textit{lag-1} dos incrementos do \textit{ensemble} (Figura~\
 \end{figure}
 
 \subsection{O Problema de Fuga de Kramers (Estados Absorventes)}
-Em analogia com o problema de fuga de Kramers num poço de potencial, impuseram-se duas fronteiras absorventes assimétricas em torno do preço inicial: um limite superior ($+30\%$) e um limite inferior ($-20\%$).
+Em analogia com o problema de fuga de Kramers impulsionado por ruído gaussiano fracionário \cite{sliusarenko2010}, impuseram-se duas fronteiras absorventes assimétricas em torno do preço inicial — um limite superior ($+30\%$) e um limite inferior ($-20\%$) —, removendo cada trajetória no instante da sua primeira passagem por qualquer das paredes \cite{vojta2021}.
 
 \vspace{2em}
 \begin{figure}[htb]
@@ -175,7 +174,7 @@ Em analogia com o problema de fuga de Kramers num poço de potencial, impuseram-
 \end{figure}
 \vspace{2em}
 
-A Figura~\ref{fig:kramers} evidencia o chamado \textbf{Paradoxo do Atrito}: para que um processo subdifusivo atinja a mesma variância anual apesar da reversão à média \cite{metzler2014}, exige choques diários $4\times$ mais intensos do que na difusão normal. Como resultado, a subdifusão apresenta a menor taxa de sobrevivência no poço ($52.9\%$) e fugas muito mais precoces: embora $34.9\%$ das trajetórias atinjam a barreira superior ($+30\%$), $12.1\%$ atingem a barreira de perda ($-20\%$) — quase cinco vezes mais do que na difusão normal ($2.6\%$) e onze vezes mais do que na superdifusão ($1.1\%$). Por sua vez, a superdifusão retém $86.4\%$ das partículas dentro do poço durante todo o ano.
+A Figura~\ref{fig:kramers} evidencia o chamado \textbf{Paradoxo do Atrito}: para que um processo subdifusivo atinja a mesma variância anual apesar da reversão à média \cite{guggenberger2021}, exige choques diários $4\times$ mais intensos do que na difusão normal. Em consonância com os resultados para fuga de Kramers sob fGn \cite{sliusarenko2010} e para fBM confinado entre paredes absorventes \cite{vojta2021}, a redução do expoente $H$ acelera a fuga e diminui a probabilidade de sobrevivência no intervalo: a subdifusão regista apenas $52.9\%$ de trajetórias presas no poço, com $34.9\%$ a atingir a barreira superior ($+30\%$) e $12.1\%$ a atingir a barreira de perda ($-20\%$) — quase cinco vezes mais do que na difusão normal ($2.6\%$) e onze vezes mais do que na superdifusão ($1.1\%$). Por sua vez, a superdifusão retém $86.4\%$ das partículas dentro do poço durante todo o ano.
 
 \newpage
 \subsection{A Seta do Tempo e Entropia de Shannon}
@@ -219,7 +218,7 @@ Os resultados mostram que modelos puramente markovianos não captam o impacto da
 
 \vfill
 % --- REFERÊNCIAS ---
-\begin{thebibliography}{4}
+\begin{thebibliography}{6}
 
 \bibitem{sebenta}
 Patrício, P. (2026).
@@ -228,17 +227,35 @@ Patrício, P. (2026).
 \bibitem{peters2013}
 Peters, O., \& Klein, W. (2013).
 Ergodicity breaking in geometric Brownian motion.
-\textit{Physical Review Letters}, 110(10), 100603. \href{https://doi.org/10.1103/PhysRevLett.110.100603}{DOI: 10.1103/PhysRevLett.110.100603}.
+\textit{Physical Review Letters}, 110(10), 100603.
+\href{https://doi.org/10.1103/PhysRevLett.110.100603}{DOI: 10.1103/PhysRevLett.110.100603}.
 
-\bibitem{metzler2014}
-Metzler, R., Jeon, J.-H., Cherstvy, A.~G., \& Barkai, E. (2014).
-Anomalous diffusion models and their properties: non-stationarity, non-ergodicity, and ageing at the centenary of von Smoluchowski's theory.
-\textit{Physical Chemistry Chemical Physics}, 16(44), 24128--24164. \href{https://doi.org/10.1039/C4CP03465A}{DOI: 10.1039/C4CP03465A}.
+\bibitem{guggenberger2021}
+Guggenberger, T., Chechkin, A., \& Metzler, R. (2021).
+Fractional Brownian motion in superharmonic potentials and non-Boltzmann stationary distributions.
+\textit{Journal of Physics A: Mathematical and Theoretical}, 54(29), 29LT01.
+\href{https://doi.org/10.1088/1751-8121/ac019b}{DOI: 10.1088/1751-8121/ac019b}
+(\href{https://arxiv.org/abs/2106.08919}{arXiv:2106.08919}).
 
-\bibitem{hu2003}
-Hu, Y., \& \O{}ksendal, B. (2003).
-Fractional white noise calculus and applications to finance.
-\textit{Infinite Dimensional Analysis, Quantum Probability and Related Topics}, 6(01), 1--32. \href{https://doi.org/10.1142/S0219025703001110}{DOI: 10.1142/S0219025703001110}.
+\bibitem{bilokon2026}
+Bilokon, P.~A., \& Wong, Y.~C.~C. (2026).
+Efficient simulation of fractional Brownian motion.
+\textit{Journal of Applied Probability}, 63(3), 1129--1154.
+\href{https://doi.org/10.1017/jpr.2025.10071}{DOI: 10.1017/jpr.2025.10071}.
+
+\bibitem{sliusarenko2010}
+Sliusarenko, O.~Yu., Gonchar, V.~Yu., Chechkin, A.~V., Sokolov, I.~M., \& Metzler, R. (2010).
+Kramers-like escape driven by fractional Gaussian noise.
+\textit{Physical Review E}, 81(4), 041119.
+\href{https://doi.org/10.1103/PhysRevE.81.041119}{DOI: 10.1103/PhysRevE.81.041119}
+(\href{https://arxiv.org/abs/1002.1911}{arXiv:1002.1911}).
+
+\bibitem{vojta2021}
+Vojta, T., \& Warhover, A. (2021).
+Probability density of fractional Brownian motion and the fractional Langevin equation with absorbing walls.
+\textit{Journal of Statistical Mechanics: Theory and Experiment}, 2021, 033215.
+\href{https://doi.org/10.1088/1742-5468/abe700}{DOI: 10.1088/1742-5468/abe700}
+(\href{https://arxiv.org/abs/2012.03142}{arXiv:2012.03142}).
 
 \end{thebibliography}
 
