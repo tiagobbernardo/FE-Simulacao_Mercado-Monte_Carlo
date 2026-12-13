@@ -215,37 +215,117 @@
 % SLIDE 4: EXPOENTE DE HURST E REGIMES DE MEMÓRIA
 % ==========================================
 \begin{frame}{Expoente de Hurst e Regimes de Memória}
-    \vspace{0.15cm}
-    \begin{columns}[T,onlytextwidth]
-        \begin{column}{0.315\textwidth}
-            \card{claro}{Subdifusão ($H = 0.25$)}{
-                \textbf{Analogia: «Mola»}\\[4pt]
-                $\bullet$ Memória negativa ($\rho_1 \approx -0.29$)\refmark{3}.\\[3pt]
-                $\bullet$ Reversão elástica após cada choque.
-            }
-        \end{column}
+    \centering
+    \begin{tikzpicture}
+        % --- EIXO SUPERIOR DO EXPOENTE DE HURST ---
+        \draw[escuro!35, line width=1.1pt, -{Stealth[length=2.4mm]}] (0.35, 4.48) -- (12.85, 4.48);
+        \node[font=\scriptsize, color=cinzaTexto!70, anchor=east] at (0.30, 4.48) {$0$};
+        \node[font=\scriptsize, color=cinzaTexto!70, anchor=west] at (12.90, 4.48) {$1$};
 
-        \begin{column}{0.315\textwidth}
-            \card{base}{Difusão Normal ($H = 0.50$)}{
-                \textbf{Analogia: «Sem Memória»}\\[4pt]
-                $\bullet$ Incrementos independentes ($\rho_1 = 0$)\refmark{1}.\\[3pt]
-                $\bullet$ Caso clássico do Capítulo~9.
-            }
-        \end{column}
+        % Marcadores no eixo alinhados ao centro de cada cartão
+        \draw[escuro!25, densely dashed, line width=0.6pt] (2.08, 4.40) -- (2.08, 3.82);
+        \filldraw[fill=claro, draw=escuro, line width=0.8pt] (2.08, 4.48) circle (3.2pt);
+        \node[font=\scriptsize\bfseries, color=escuro, anchor=south] at (2.08, 4.60) {$H = 0.25$};
 
-        \begin{column}{0.315\textwidth}
-            \card{escuro}{Superdifusão ($H = 0.75$)}{
-                \textbf{Analogia: «Inércia»}\\[4pt]
-                $\bullet$ Memória positiva ($\rho_1 \approx +0.41$)\refmark{3}.\\[3pt]
-                $\bullet$ Tendências suaves e persistentes.
-            }
-        \end{column}
-    \end{columns}
+        \draw[escuro!25, densely dashed, line width=0.6pt] (6.60, 4.40) -- (6.60, 3.82);
+        \filldraw[fill=base, draw=escuro, line width=0.8pt] (6.60, 4.48) circle (3.2pt);
+        \node[font=\scriptsize\bfseries, color=escuro, anchor=south] at (6.60, 4.60) {$H = 0.50$};
 
-    \vspace{0.55cm}
-    \eqbox{
-        \small\textbf{\color{escuro}Condição de comparação:} os três regimes são normalizados para apresentarem \textbf{exatamente a mesma variância ao fim de 1 ano} ($\sigma = 13.8\%$).
-    }
+        \draw[escuro!25, densely dashed, line width=0.6pt] (11.12, 4.40) -- (11.12, 3.82);
+        \filldraw[fill=escuro, draw=negro, line width=0.8pt] (11.12, 4.48) circle (3.2pt);
+        \node[font=\scriptsize\bfseries, color=escuro, anchor=south] at (11.12, 4.60) {$H = 0.75$};
+
+        % --- CARTÃO 1: SUBDIFUSÃO ---
+        \begin{scope}[xshift=0cm]
+            \begin{scope}
+                \clip[rounded corners=5pt] (0, 0) rectangle (4.16, 3.80);
+                \fill[cinzaSuave] (0, 0) rectangle (4.16, 3.80);
+                \fill[claro] (0, 3.06) rectangle (4.16, 3.80);
+            \end{scope}
+            \draw[escuro!22, line width=0.6pt, rounded corners=5pt] (0, 0) rectangle (4.16, 3.80);
+            \node[font=\small\bfseries, color=negro] at (2.08, 3.43) {Subdifusão};
+
+            % Mini-esboço: ziguezague (reversão)
+            \filldraw[fill=white, draw=escuro!12, rounded corners=3pt] (0.30, 1.88) rectangle (3.86, 2.84);
+            \draw[cinzaTexto!22, densely dashed, line width=0.5pt] (0.42, 2.36) -- (3.74, 2.36);
+            \draw[claro!65!base, line width=1.35pt, line join=round, line cap=round]
+                (0.46,2.36) -- (0.68,2.68) -- (0.90,2.06) -- (1.11,2.70) --
+                (1.33,2.10) -- (1.54,2.64) -- (1.76,2.04) -- (1.98,2.66) --
+                (2.19,2.08) -- (2.41,2.69) -- (2.62,2.07) -- (2.84,2.62) --
+                (3.06,2.05) -- (3.27,2.64) -- (3.49,2.14) -- (3.70,2.44);
+
+            \node[font=\footnotesize\bfseries, color=escuro] at (2.08, 1.48) {Analogia: «Mola»};
+            \draw[escuro!15, line width=0.5pt] (0.46, 1.18) -- (3.70, 1.18);
+            \node[font=\scriptsize, color=cinzaTexto, align=center, text width=3.68cm] at (2.08, 0.58) {
+                \textbf{Memória negativa} ($\rho_1 \approx -0.29$)\refmark{3}\\[2pt]
+                Reversão elástica após cada choque
+            };
+        \end{scope}
+
+        % --- CARTÃO 2: DIFUSÃO NORMAL ---
+        \begin{scope}[xshift=4.52cm]
+            \begin{scope}
+                \clip[rounded corners=5pt] (0, 0) rectangle (4.16, 3.80);
+                \fill[cinzaSuave] (0, 0) rectangle (4.16, 3.80);
+                \fill[base] (0, 3.06) rectangle (4.16, 3.80);
+            \end{scope}
+            \draw[escuro!22, line width=0.6pt, rounded corners=5pt] (0, 0) rectangle (4.16, 3.80);
+            \node[font=\small\bfseries, color=white] at (2.08, 3.43) {Difusão Normal};
+
+            % Mini-esboço: passeio aleatório clássico
+            \filldraw[fill=white, draw=escuro!12, rounded corners=3pt] (0.30, 1.88) rectangle (3.86, 2.84);
+            \draw[cinzaTexto!22, densely dashed, line width=0.5pt] (0.42, 2.36) -- (3.74, 2.36);
+            \draw[base, line width=1.35pt, line join=round, line cap=round]
+                (0.46,2.36) -- (0.69,2.46) -- (0.92,2.38) -- (1.15,2.54) --
+                (1.38,2.42) -- (1.62,2.24) -- (1.85,2.39) -- (2.08,2.18) --
+                (2.31,2.30) -- (2.54,2.48) -- (2.77,2.40) -- (3.00,2.58) --
+                (3.24,2.49) -- (3.47,2.56) -- (3.70,2.48);
+
+            \node[font=\footnotesize\bfseries, color=escuro] at (2.08, 1.48) {Analogia: «Sem Memória»};
+            \draw[escuro!15, line width=0.5pt] (0.46, 1.18) -- (3.70, 1.18);
+            \node[font=\scriptsize, color=cinzaTexto, align=center, text width=3.68cm] at (2.08, 0.58) {
+                \textbf{Incrementos independentes} ($\rho_1 = 0$)\refmark{1}\\[2pt]
+                Caso clássico do Capítulo~9
+            };
+        \end{scope}
+
+        % --- CARTÃO 3: SUPERDIFUSÃO ---
+        \begin{scope}[xshift=9.04cm]
+            \begin{scope}
+                \clip[rounded corners=5pt] (0, 0) rectangle (4.16, 3.80);
+                \fill[cinzaSuave] (0, 0) rectangle (4.16, 3.80);
+                \fill[escuro] (0, 3.06) rectangle (4.16, 3.80);
+            \end{scope}
+            \draw[escuro!22, line width=0.6pt, rounded corners=5pt] (0, 0) rectangle (4.16, 3.80);
+            \node[font=\small\bfseries, color=white] at (2.08, 3.43) {Superdifusão};
+
+            % Mini-esboço: curva suave persistente
+            \filldraw[fill=white, draw=escuro!12, rounded corners=3pt] (0.30, 1.88) rectangle (3.86, 2.84);
+            \draw[cinzaTexto!22, densely dashed, line width=0.5pt] (0.42, 2.36) -- (3.74, 2.36);
+            \draw[escuro, line width=1.35pt, line join=round, line cap=round]
+                (0.46,2.08) -- (0.78,2.11) -- (1.11,2.17) -- (1.43,2.25) --
+                (1.76,2.31) -- (2.08,2.40) -- (2.40,2.48) -- (2.73,2.53) --
+                (3.05,2.61) -- (3.38,2.66) -- (3.70,2.70);
+
+            \node[font=\footnotesize\bfseries, color=escuro] at (2.08, 1.48) {Analogia: «Inércia»};
+            \draw[escuro!15, line width=0.5pt] (0.46, 1.18) -- (3.70, 1.18);
+            \node[font=\scriptsize, color=cinzaTexto, align=center, text width=3.68cm] at (2.08, 0.58) {
+                \textbf{Memória positiva} ($\rho_1 \approx +0.41$)\refmark{3}\\[2pt]
+                Tendências suaves e persistentes
+            };
+        \end{scope}
+
+        % --- FAIXA INFERIOR: CONDIÇÃO DE COMPARAÇÃO ---
+        \begin{scope}
+            \clip[rounded corners=4pt] (0, -1.08) rectangle (13.20, -0.32);
+            \fill[branco] (0, -1.08) rectangle (13.20, -0.32);
+            \fill[base] (0, -1.08) rectangle (0.14, -0.32);
+        \end{scope}
+        \draw[base!70, line width=0.6pt, rounded corners=4pt] (0, -1.08) rectangle (13.20, -0.32);
+        \node[font=\footnotesize, color=cinzaTexto, anchor=center] at (6.67, -0.70) {%
+            \textbf{\color{escuro}Condição de comparação:} os três regimes têm a \textbf{mesma variância em $T\,{=}\,1\text{ ano}$} ($\sigma\,{=}\,13.8\%$).%
+        };
+    \end{tikzpicture}
 \end{frame}
 
 % ==========================================
