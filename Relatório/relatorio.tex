@@ -51,7 +51,7 @@
     \end{flushleft}
 
     \vfill
-    {\large Novembro de 2026 \par}
+    {\large Dezembro de 2026 \par}
 
 \end{titlepage}
 
@@ -95,7 +95,7 @@ S_t = S_0 \exp\!\left(\mu t - \frac{1}{2}\sigma^2 t^{2H} + \sigma W_t^H\right),
 \end{equation}
 que recupera exatamente a solução clássica de Itô \cite{peters2013} para $H = 0.50$. Com o tempo $t$ expresso em anos, garante-se que a variância estocástica acumulada em $T = 1\text{ ano}$ seja igual a $\sigma^2$ nos três regimes. Nesta formulação:
 \begin{itemize}
-    \item $\mu$ é o \textbf{Coeficiente de advecção (\textit{drift})}, em $\text{ano}^{-1}$, correspondente à tendência média do sistema;
+    \item $\mu$ é o \textbf{coeficiente de advecção (\textit{drift})}, em $\text{ano}^{-1}$, correspondente à tendência média do sistema;
     \item $\sigma$ é a \textbf{volatilidade anualizada}, análoga à amplitude térmica do banho \cite{sebenta};
     \item $W_t^H$ é o processo de Wiener fracionário governado pelo \textbf{expoente de Hurst} ($H \in \,]0, 1[$) \cite{guggenberger2021}.
 \end{itemize}
@@ -122,7 +122,7 @@ O expoente de Hurst $H$ controla a estrutura de correlação dos incrementos do 
 \section{Metodologia Computacional}
 Simulou-se em Python um \textit{ensemble} de Monte Carlo de $N = 5\,000$ trajetórias ao longo de $T = 1.0\text{ ano}$, dividido em $252$ passos diários ($\Delta t = 1/252\text{ ano}$). Os parâmetros ($S_0 = 171.32$, $\mu = 0.111\text{ ano}^{-1}$ e $\sigma = 0.138$, anualizado) foram calibrados a partir de uma amostra histórica de $5\text{ anos}$ do ETF \texttt{VWCE.DE}, obtida a 31 de outubro de 2026 através da biblioteca \texttt{yfinance} (API do Yahoo!~Finance).
 
-Para gerar trajetórias com a memória temporal da Eq.~\eqref{eq:cov}, construiu-se a matriz de covariância $\mathbf{\Sigma}$ ($253 \times 253$) entre todos os pares de instantes temporais, somando-se um termo de regularização $10^{-8}\mathbf{I}$ na diagonal para evitar a singularidade em $t = 0$. Aplicou-se então a fatorização de Cholesky ($\mathbf{\Sigma} = \mathbf{L}\mathbf{L}^\top$) \cite{bilokon2026}, que transforma um vetor de choques gaussianos independentes $\mathbf{z}$ num processo correlacionado $\mathbf{W}^H = \mathbf{L}\mathbf{z}$ com a covariância exata pretendida. Como o fator triangular $\mathbf{L}$ depende apenas de $H$, é calculado uma única vez por regime e multiplicado em bloco pela mesma matriz $\mathbf{Z}$ ($253 \times 5\,000$) de números aleatórios independentes, gerando eficientemente todas as trajetórias \cite{bilokon2026} antes de aplicar a expressão \eqref{eq:solucao}.
+Para gerar trajetórias com a memória temporal da Eq.~\eqref{eq:cov}, construiu-se a matriz de covariância $\boldsymbol{\Sigma}$ ($253 \times 253$) entre todos os pares de instantes temporais, somando-se um termo de regularização $10^{-8}\mathbf{I}$ na diagonal para evitar a singularidade em $t = 0$. Aplicou-se então a fatorização de Cholesky ($\boldsymbol{\Sigma} = \mathbf{L}\mathbf{L}^\top$) \cite{bilokon2026}, que transforma um vetor de choques gaussianos independentes $\mathbf{z}$ num processo correlacionado $\mathbf{W}^H = \mathbf{L}\mathbf{z}$ com a covariância exata pretendida. Como o fator triangular $\mathbf{L}$ depende apenas de $H$, é calculado uma única vez por regime e multiplicado em bloco pela mesma matriz $\mathbf{Z}$ ($253 \times 5\,000$) de números aleatórios independentes, gerando eficientemente todas as trajetórias \cite{bilokon2026} antes de aplicar a expressão \eqref{eq:solucao}.
 
 \begin{figure}[htb]
     \centering
@@ -158,7 +158,7 @@ A autocorrelação \textit{lag-1} dos incrementos do \textit{ensemble} (Figura~\
 \begin{figure}[htb]
     \centering
     \includegraphics[width=0.72\textwidth]{../Gráficos/11_autocorrelacao_microestados.png}
-    \caption{Autocorrelação \textit{lag-1} dos incrementos nos três regimes espaciais, em concordância com os valores teóricos $\rho_H(1) = 2^{2H-1} - 1$.}
+    \caption{Autocorrelação \textit{lag-1} dos incrementos nos três regimes difusivos, em concordância com os valores teóricos $\rho_H(1) = 2^{2H-1} - 1$.}
     \label{fig:autocorr}
 \end{figure}
 
@@ -258,5 +258,10 @@ Probability density of fractional Brownian motion and the fractional Langevin eq
 \href{https://doi.org/10.1088/1742-5468/abe700}{DOI: 10.1088/1742-5468/abe700}.
 
 \end{thebibliography}
+\vspace{0.5cm}
+\noindent\rule{\textwidth}{0.4pt}
+\vspace{0.2cm}
+
+\noindent\small\textbf{Repositório Github: }\href{https://github.com/tiagobbernardo/FE-Simulacao_Mercado-Monte_Carlo}{\texttt{https://github.com/tiagobbernardo/FE-Simulacao\_Mercado-Monte\_Carlo}}
 
 \end{document}
